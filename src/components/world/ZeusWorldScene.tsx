@@ -17,6 +17,7 @@ interface ZeusWorldSceneProps {
   orbitFocus: boolean;
   explorationMode: "camera" | "character";
   mobileMove: "forward" | "backward" | "left" | "right" | null;
+  mobileJump: boolean;
   selectedProjectId: string;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: string) => void;
@@ -817,11 +818,13 @@ function ExplorerController({
   enabled,
   paused,
   mobileMove,
+  mobileJump,
   onInteract,
 }: {
   enabled: boolean;
   paused: boolean;
   mobileMove: "forward" | "backward" | "left" | "right" | null;
+  mobileJump: boolean;
   onInteract: (id: DistrictId) => void;
 }) {
   const avatar = useRef<THREE.Group>(null);
@@ -830,6 +833,9 @@ function ExplorerController({
   const nearbyRef = useRef<DistrictId | null>(null);
   const lookDrag = useRef({ active: false, x: 0 });
   const walkPhase = useRef(0);
+  const jumpRequested = useRef(false);
+  const verticalVelocity = useRef(0);
+  const grounded = useRef(true);
   const mobileMoveRef = useRef<"forward" | "backward" | "left" | "right" | null>(null);
   const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
   const onInteractRef = useRef(onInteract);
@@ -842,6 +848,10 @@ function ExplorerController({
   useEffect(() => {
     mobileMoveRef.current = mobileMove;
   }, [mobileMove]);
+
+  useEffect(() => {
+    if (mobileJump) jumpRequested.current = true;
+  }, [mobileJump]);
 
   useEffect(() => {
     if (!enabled) {
@@ -866,9 +876,12 @@ function ExplorerController({
     const onKeyDown = (event: KeyboardEvent) => {
       if (paused || ignoredTarget(event.target) || document.activeElement !== canvas) return;
       const key = event.key.toLowerCase();
-      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key)) {
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", " "].includes(key)) {
         event.preventDefault();
         keys.current.add(key);
+      }
+      if (key === " " && grounded.current) {
+        jumpRequested.current = true;
       }
       if (key === "e" && nearbyRef.current) {
         event.preventDefault();
@@ -964,6 +977,22 @@ function ExplorerController({
       }
     }
 
+    if (jumpRequested.current && grounded.current) {
+      verticalVelocity.current = 5.15;
+      grounded.current = false;
+      jumpRequested.current = false;
+    }
+
+    if (!grounded.current) {
+      avatar.current.position.y += verticalVelocity.current * delta;
+      verticalVelocity.current -= 12.5 * delta;
+      if (avatar.current.position.y <= PLAYER_SPAWN[1]) {
+        avatar.current.position.y = PLAYER_SPAWN[1];
+        verticalVelocity.current = 0;
+        grounded.current = true;
+      }
+    }
+
     const moving = direction.lengthSq() > 0;
     if (moving) walkPhase.current += delta * 11;
     else walkPhase.current = THREE.MathUtils.damp(walkPhase.current, 0, 3.5, delta);
@@ -1047,6 +1076,7 @@ function WorldContents({
   orbitFocus,
   explorationMode,
   mobileMove,
+  mobileJump,
   selectedProjectId,
   onSelectDistrict,
   onSelectProject,
@@ -1192,7 +1222,7 @@ function WorldContents({
 
         <Vegetation />
         <DistrictLighting />
-        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} mobileMove={mobileMove} onInteract={onInteract} />
+        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} mobileMove={mobileMove} mobileJump={mobileJump} onInteract={onInteract} />
       </group>
       {explorationMode === "camera" && (
         <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />

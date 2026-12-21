@@ -106,6 +106,7 @@ export default function ZeusWorldPage() {
   }
 
   function resetView() {
+    setExplorationMode("camera");
     setActiveDistrict(null);
     setOrbitFocus(false);
     setZoom(1);
@@ -1087,27 +1088,29 @@ export default function ZeusWorldPage() {
 
       {/* 4.2 PERSISTENT BOTTOM CAMERA CONTROLS */}
       <div className="hud-pill fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-md px-2 py-1.5 font-mono-hud text-[10px]">
-        <button
-          onClick={() =>
-            setZoom((z) => Math.max(1, Number((z - 0.2).toFixed(2))))
-          }
-          aria-label="Zoom out"
-          className="rounded p-1 text-[#e9f0f5] transition hover:bg-white/10 hover:text-[#51ddf2]"
-        >
-          <Minus className="h-3.5 w-3.5" />
-        </button>
-        <span className="min-w-[42px] text-center text-[#9aabb9]">
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          onClick={() =>
-            setZoom((z) => Math.min(2.2, Number((z + 0.2).toFixed(2))))
-          }
-          aria-label="Zoom in"
-          className="rounded p-1 text-[#e9f0f5] transition hover:bg-white/10 hover:text-[#51ddf2]"
-        >
-          <Plus className="h-3.5 w-3.5" />
-        </button>
+        {explorationMode === "camera" ? (
+          <>
+            <button
+              onClick={() => setZoom((z) => Math.max(0.65, Number((z - 0.2).toFixed(2))))}
+              aria-label="Zoom out"
+              className="rounded p-1 text-[#e9f0f5] transition hover:bg-white/10 hover:text-[#51ddf2]"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="min-w-[42px] text-center text-[#9aabb9]">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.2).toFixed(2))))}
+              aria-label="Zoom in"
+              className="rounded p-1 text-[#e9f0f5] transition hover:bg-white/10 hover:text-[#51ddf2]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </>
+        ) : (
+          <span className="px-2 font-mono-hud text-[9px] tracking-wider text-[#51ddf2]">WASD / E</span>
+        )}
 
         <span className="mx-1 h-4 w-px bg-white/15" />
 

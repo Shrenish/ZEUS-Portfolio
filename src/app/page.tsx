@@ -172,6 +172,7 @@ export default function ZeusWorldPage() {
             }}
             onHoverDistrict={setHoveredDistrict}
             onZoomChange={setZoom}
+            onBackgroundClick={handleResetView}
             onWebGLError={() => setWebglAvailable(false)}
           />
         ) : (

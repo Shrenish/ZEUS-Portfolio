@@ -25,6 +25,7 @@ interface WorldSceneProps {
   onSelectProject: (id: ProjectItem["id"]) => void;
   onHoverDistrict: (id: DistrictId | null) => void;
   onZoomChange: (nextZoom: number) => void;
+  onBackgroundClick: () => void;
   onWebGLError: () => void;
 }
 
@@ -56,6 +57,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
   onSelectProject,
   onHoverDistrict,
   onZoomChange,
+  onBackgroundClick,
   onWebGLError,
 }) => {
   const { missingOrError } = useZeusGlbDiagnostics();
@@ -67,6 +69,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
           shadows
           dpr={[1, 2]}
           camera={{ position: [6, 13.5, 29], fov: 35, near: 0.1, far: 160 }}
+          onPointerMissed={onBackgroundClick}
           gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.outputColorSpace = THREE.SRGBColorSpace;

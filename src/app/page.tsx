@@ -72,6 +72,7 @@ export default function ZeusWorldPage() {
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
   const [worldEngine, setWorldEngine] = useState<"3d" | "2d">("3d");
+  const [mounted, setMounted] = useState(false);
   const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
   const [webglAvailable, setWebglAvailable] = useState(true);
   const [resetSignal, setResetSignal] = useState(0);
@@ -101,6 +102,7 @@ export default function ZeusWorldPage() {
     let cancelled = false;
     const id = window.requestAnimationFrame(() => {
       if (cancelled) return;
+      setMounted(true);
       try {
         const canvas = document.createElement("canvas");
         const gl =
@@ -449,7 +451,7 @@ export default function ZeusWorldPage() {
         }}
       >
         <div className="absolute inset-x-0 top-16 bottom-0 z-0">
-          {worldEngine === "3d" && webglAvailable ? (
+          {!mounted ? null : worldEngine === "3d" && webglAvailable ? (
             <ZeusWorldScene
               activeDistrict={activeDistrict}
               hoveredDistrict={hoveredDistrict}

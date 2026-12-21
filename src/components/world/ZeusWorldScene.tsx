@@ -5,6 +5,7 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { DistrictId } from "@/data/districts";
+import { WorldModelSlot } from "@/components/world/WorldModelSlot";
 
 type Vec3 = [number, number, number];
 
@@ -557,16 +558,16 @@ function ProjectArchitecture({
   return (
     <group>
       <ProjectBuilding id="convox" position={[-1.55, 0.16, -0.35]} selected={selectedProjectId === "convox"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
-        <ConvoxBuilding />
+        <WorldModelSlot asset="convox" fallback={<ConvoxBuilding />} />
       </ProjectBuilding>
       <ProjectBuilding id="aura" position={[0.35, 0.16, -1.35]} selected={selectedProjectId === "aura"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
-        <AuraBuilding />
+        <WorldModelSlot asset="aura" fallback={<AuraBuilding />} />
       </ProjectBuilding>
       <ProjectBuilding id="spam-manager" position={[1.65, 0.16, 0.45]} selected={selectedProjectId === "spam-manager"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
-        <SpamBuilding />
+        <WorldModelSlot asset="spamManager" fallback={<SpamBuilding />} />
       </ProjectBuilding>
       <ProjectBuilding id="calculator" position={[-0.4, 0.16, 1.25]} selected={selectedProjectId === "calculator"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
-        <CalculatorBuilding />
+        <WorldModelSlot asset="calculator" fallback={<CalculatorBuilding />} />
       </ProjectBuilding>
     </group>
   );
@@ -715,7 +716,7 @@ const DISTRICT_COLLIDERS: Array<{ id: DistrictId; radius: number }> = [
   { id: "contact", radius: 1.85 },
 ];
 
-function ExplorerAvatar() {
+function ProceduralExplorerAvatar() {
   return (
     <group>
       {/* Original neutral explorer avatar; replace with an AI-generated GLB when ready. */}
@@ -752,6 +753,15 @@ function ExplorerAvatar() {
         <meshBasicMaterial color="#51ddf2" transparent opacity={0.28} />
       </mesh>
     </group>
+  );
+}
+
+function ExplorerAvatar() {
+  return (
+    <WorldModelSlot
+      asset="explorer"
+      fallback={<ProceduralExplorerAvatar />}
+    />
   );
 }
 
@@ -1000,7 +1010,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <HQArchitecture />
+          <WorldModelSlot asset="central" fallback={<HQArchitecture />} />
         </DistrictZone>
 
         <DistrictZone
@@ -1028,7 +1038,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <WorkshopArchitecture />
+          <WorldModelSlot asset="workshop" fallback={<WorkshopArchitecture />} />
         </DistrictZone>
 
         <DistrictZone
@@ -1040,7 +1050,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <CareerArchitecture />
+          <WorldModelSlot asset="careerAvenue" fallback={<CareerArchitecture />} />
         </DistrictZone>
 
         <DistrictZone
@@ -1052,7 +1062,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <AchievementArchitecture />
+          <WorldModelSlot asset="achievementHall" fallback={<AchievementArchitecture />} />
         </DistrictZone>
 
         <DistrictZone
@@ -1064,7 +1074,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <ResearchArchitecture />
+          <WorldModelSlot asset="researchObservatory" fallback={<ResearchArchitecture />} />
         </DistrictZone>
 
         <DistrictZone
@@ -1076,7 +1086,7 @@ function WorldContents({
           onSelectDistrict={onSelectDistrict}
           onHoverDistrict={onHoverDistrict}
         >
-          <ContactArchitecture />
+          <WorldModelSlot asset="contactPort" fallback={<ContactArchitecture />} />
         </DistrictZone>
 
         <Vegetation />

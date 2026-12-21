@@ -3,6 +3,7 @@ name: ZEUS validation
 on:
   push:
     branches:
+      - main
       - feat/immersive-world-engine
   pull_request:
     branches:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: zeus-validation-${{ github.ref }}
@@ -25,32 +26,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Synchronize package lock
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Commit synchronized lockfile
-        if: github.event_name == 'push'
-        run: |
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore(deps): synchronize package lock"
-            git push origin HEAD:${{ github.ref_name }}
-          fi
-
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: TypeScript check
         run: npx tsc --noEmit

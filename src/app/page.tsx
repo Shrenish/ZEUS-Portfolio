@@ -13,10 +13,12 @@ import {
   ExternalLink,
   FileText,
   Github,
+  Layers,
   Linkedin,
   Mail,
   MousePointer2,
   PersonStanding,
+  Box as BoxIcon,
   Volume2,
   VolumeX,
   Minus,
@@ -38,6 +40,7 @@ import {
 } from "@/data/achievements";
 import { PUBLICATION } from "@/data/publications";
 import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
+import DioramaWorldView from "@/components/world/DioramaWorldView";
 
 const ZeusWorldScene = dynamic(() => import("@/components/world/ZeusWorldScene"), {
   ssr: false,
@@ -67,6 +70,11 @@ export default function ZeusWorldPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+  const [worldEngine, setWorldEngine] = useState<"3d" | "2d">("3d");
+  const [webglAvailable, setWebglAvailable] = useState(true);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [resumeExists, setResumeExists] = useState<boolean | null>(null);
   const [explorationMode, setExplorationMode] = useState<"camera" | "character">("camera");
   const [mobileMove, setMobileMove] = useState<"forward" | "backward" | "left" | "right" | null>(null);
   const [mobileJump, setMobileJump] = useState(false);
@@ -77,14 +85,41 @@ export default function ZeusWorldPage() {
     email: "",
     message: "",
   });
+  const [contactStatus, setContactStatus] = useState<{
+    type: "error" | "info";
+    message: string;
+  } | null>(null);
+  const [submittingContact, setSubmittingContact] = useState(false);
 
   const currentDistrict = DISTRICTS.find((d) => d.id === activeDistrict) ?? null;
   const activeProject =
     PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
 
   useEffect(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl =
+        canvas.getContext("webgl2") ||
+        canvas.getContext("webgl") ||
+        canvas.getContext("experimental-webgl");
+      if (!gl) {
+        setWebglAvailable(false);
+        setWorldEngine("2d");
+      }
+    } catch {
+      setWebglAvailable(false);
+      setWorldEngine("2d");
+    }
+
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      setAutoRotate(false);
+    }
+  }, []);
+
+  useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        setShowResumeModal(false);
         setActiveDistrict(null);
         setOrbitFocus(false);
         setZoom(1);
@@ -113,6 +148,35 @@ export default function ZeusWorldPage() {
     setZoom(1);
     setMobileMove(null);
     setMobileJump(false);
+    setResetSignal((n) => n + 1);
+  }
+
+  function switchWorldEngine(next: "3d" | "2d") {
+    if (next === "3d" && !webglAvailable) return;
+    setWorldEngine(next);
+    setExplorationMode("camera");
+    setOrbitFocus(false);
+    setMobileMove(null);
+    setMobileJump(false);
+  }
+
+  async function openResume() {
+    if (resumeExists === true) {
+      window.open(PROFILE.resumePdfPath, "_blank", "noopener,noreferrer");
+      return;
+    }
+    try {
+      const res = await fetch(PROFILE.resumePdfPath, { method: "HEAD" });
+      if (res.ok) {
+        setResumeExists(true);
+        window.open(PROFILE.resumePdfPath, "_blank", "noopener,noreferrer");
+        return;
+      }
+    } catch {
+      // Fallback to formatted CV summary modal if PDF asset is not uploaded yet
+    }
+    setResumeExists(false);
+    setShowResumeModal(true);
   }
 
   function changeExplorationMode(mode: "camera" | "character") {
@@ -166,16 +230,74 @@ export default function ZeusWorldPage() {
     setTimeout(() => setter(false), 1800);
   }
 
-  function handleContactSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleContactSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // Mailto fallback — never falsely claims server-side delivery
-    const subject = encodeURIComponent(
-      `ZEUS Portfolio Inquiry from ${contactForm.name}`
-    );
-    const body = encodeURIComponent(
-      `${contactForm.message}\n\n— ${contactForm.name} (${contactForm.email})`
-    );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setContactStatus(null);
+    const trimmedName = contactForm.name.replace(/[\r\n]/g, " ").trim();
+    const trimmedEmail = contactForm.email.replace(/[\r\n]/g, "").trim();
+    const trimmedMessage = contactForm.message.trim();
+
+    if (trimmedName.length < 2 || trimmedMessage.length < 10) {
+      setContactStatus({
+        type: "error",
+        message: "Please enter your name (2+ chars) and a message (10+ chars).",
+      });
+      return;
+    }
+
+    setSubmittingContact(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+        }),
+      });
+      const payload = (await response.json()) as {
+        error?: string;
+        fallback?: string;
+      };
+
+      if (response.status === 422 || response.status === 429 || response.status === 400) {
+        setContactStatus({
+          type: "error",
+          message: payload.error ?? "Please verify the form fields and try again.",
+        });
+        return;
+      }
+
+      if (payload.fallback === "mailto" || response.status === 501) {
+        setContactStatus({
+          type: "info",
+          message:
+            "Server email delivery is not configured yet — opening your email client.",
+        });
+        const subject = encodeURIComponent(
+          `ZEUS Portfolio Inquiry from ${trimmedName}`
+        );
+        const body = encodeURIComponent(
+          `${trimmedMessage}\n\n— ${trimmedName} (${trimmedEmail})`
+        );
+        window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+      }
+    } catch {
+      setContactStatus({
+        type: "info",
+        message: "Opening your email client as fallback.",
+      });
+      const subject = encodeURIComponent(
+        `ZEUS Portfolio Inquiry from ${trimmedName}`
+      );
+      const body = encodeURIComponent(
+        `${trimmedMessage}\n\n— ${trimmedName} (${trimmedEmail})`
+      );
+      window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    } finally {
+      setSubmittingContact(false);
+    }
   }
 
   const activeNav = !activeDistrict
@@ -298,14 +420,13 @@ export default function ZeusWorldPage() {
               DISTRICTS
             </button>
 
-            <a
-              href={PROFILE.resumePdfPath}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={openResume}
               className="rounded border border-[#51ddf2]/65 bg-[#51ddf2]/10 px-3.5 py-1.5 font-mono-hud text-[11px] font-medium tracking-[0.14em] text-[#51ddf2] transition hover:bg-[#51ddf2] hover:text-[#080e18]"
             >
               RESUME
-            </a>
+            </button>
           </nav>
         </div>
       </header>
@@ -318,51 +439,98 @@ export default function ZeusWorldPage() {
         }}
       >
         <div className="absolute inset-x-0 top-16 bottom-0 z-0">
-          <ZeusWorldScene
-            activeDistrict={activeDistrict}
-            hoveredDistrict={hoveredDistrict}
-            zoom={zoom}
-            autoRotate={autoRotate}
-            orbitFocus={orbitFocus}
-            explorationMode={explorationMode}
-            mobileMove={mobileMove}
-            mobileJump={mobileJump}
-            selectedProjectId={selectedProjectId}
-            onSelectDistrict={(id) => {
-              if (explorationMode === "character") setExplorationMode("camera");
-              selectDistrict(id);
-            }}
-            onSelectProject={(id) => {
-              setSelectedProjectId(id);
-              setExplorationMode("camera");
-              selectDistrict("projects");
-            }}
-            onHoverDistrict={setHoveredDistrict}
-            onInteract={interactFromExplorer}
-          />
+          {worldEngine === "3d" && webglAvailable ? (
+            <ZeusWorldScene
+              activeDistrict={activeDistrict}
+              hoveredDistrict={hoveredDistrict}
+              zoom={zoom}
+              autoRotate={autoRotate}
+              orbitFocus={orbitFocus}
+              explorationMode={explorationMode}
+              mobileMove={mobileMove}
+              mobileJump={mobileJump}
+              selectedProjectId={selectedProjectId}
+              resetSignal={resetSignal}
+              onSelectDistrict={(id) => {
+                if (explorationMode === "character") setExplorationMode("camera");
+                selectDistrict(id);
+              }}
+              onSelectProject={(id) => {
+                setSelectedProjectId(id);
+                setExplorationMode("camera");
+                selectDistrict("projects");
+              }}
+              onHoverDistrict={setHoveredDistrict}
+              onInteract={interactFromExplorer}
+              onWebGLError={() => {
+                setWebglAvailable(false);
+                setWorldEngine("2d");
+              }}
+            />
+          ) : (
+            <DioramaWorldView
+              activeDistrict={activeDistrict}
+              hoveredDistrict={hoveredDistrict}
+              zoom={zoom}
+              autoRotate={autoRotate}
+              orbitFocus={orbitFocus}
+              onSelectDistrict={selectDistrict}
+              onHoverDistrict={setHoveredDistrict}
+              onBackgroundClick={resetView}
+            />
+          )}
         </div>
 
-        {/* CAMERA / CHARACTER EXPLORATION MODE */}
-        <div className="hud-pill fixed left-4 top-20 z-30 flex items-center gap-1 rounded-lg p-1.5">
-          <button
-            type="button"
-            onClick={() => changeExplorationMode("camera")}
-            aria-pressed={explorationMode === "camera"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "camera" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
-          >
-            <MousePointer2 className="h-3.5 w-3.5" />
-            CAMERA
-          </button>
-          <button
-            type="button"
-            onClick={() => changeExplorationMode("character")}
-            aria-pressed={explorationMode === "character"}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "character" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
-          >
-            <PersonStanding className="h-3.5 w-3.5" />
-            EXPLORE
-          </button>
-        </div>
+        {/* WORLD ENGINE & CAMERA / EXPLORE MODE BAR */}
+        {!activeDistrict && (
+          <div className="hud-pill fixed left-4 top-20 z-30 flex flex-wrap items-center gap-1 rounded-lg p-1.5">
+            {worldEngine === "3d" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => changeExplorationMode("camera")}
+                  aria-pressed={explorationMode === "camera"}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "camera" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
+                >
+                  <MousePointer2 className="h-3.5 w-3.5" />
+                  CAMERA
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeExplorationMode("character")}
+                  aria-pressed={explorationMode === "character"}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "character" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
+                >
+                  <PersonStanding className="h-3.5 w-3.5" />
+                  EXPLORE
+                </button>
+                <span className="mx-0.5 h-4 w-px bg-white/15" />
+              </>
+            )}
+
+            <button
+              type="button"
+              disabled={!webglAvailable}
+              onClick={() => switchWorldEngine("3d")}
+              aria-pressed={worldEngine === "3d"}
+              title={webglAvailable ? "Interactive 3D architectural world" : "WebGL unavailable on this device"}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${worldEngine === "3d" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5] disabled:opacity-40"}`}
+            >
+              <BoxIcon className="h-3.5 w-3.5" />
+              3D
+            </button>
+            <button
+              type="button"
+              onClick={() => switchWorldEngine("2d")}
+              aria-pressed={worldEngine === "2d"}
+              title="Architectural diorama overview"
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${worldEngine === "2d" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              2D
+            </button>
+          </div>
+        )}
 
         {/* OPT-IN AMBIENT OCEAN AND WIND */}
         <button
@@ -543,15 +711,14 @@ export default function ZeusWorldPage() {
             </div>
 
             <div className="mt-6 space-y-2.5">
-              <a
-                href={PROFILE.resumePdfPath}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                onClick={openResume}
                 className="flex w-full items-center justify-center gap-2 rounded bg-[#51ddf2] py-2.5 font-mono-hud text-xs font-semibold tracking-[0.12em] text-[#080e18] transition hover:bg-[#7ce8f8]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 VIEW RESUME
-              </a>
+              </button>
               <button
                 onClick={() => selectDistrict("contact")}
                 className="w-full rounded border border-[rgba(104,174,205,0.3)] bg-[#101e2d] py-2.5 font-mono-hud text-xs tracking-[0.12em] text-[#e9f0f5] transition hover:border-[#51ddf2]"
@@ -647,7 +814,7 @@ export default function ZeusWorldPage() {
                 <a
                   href={activeProject.githubUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded border border-[rgba(104,174,205,0.3)] bg-[#101e2d] px-3 py-2 font-mono-hud text-[10px] tracking-wider text-[#e9f0f5] transition hover:border-[#51ddf2]"
                 >
                   <Github className="h-3.5 w-3.5" />
@@ -919,7 +1086,7 @@ export default function ZeusWorldPage() {
               <a
                 href={PUBLICATION.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-[#51ddf2] px-3 py-2 font-mono-hud text-[10px] font-semibold tracking-wider text-[#080e18] transition hover:bg-[#7ce8f8]"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -988,7 +1155,7 @@ export default function ZeusWorldPage() {
               <a
                 href={PROFILE.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between rounded border border-[rgba(104,174,205,0.2)] bg-[#101e2d] p-3 transition hover:border-[#51ddf2]"
               >
                 <span className="flex items-center gap-2.5 text-[#e9f0f5]">
@@ -1001,7 +1168,7 @@ export default function ZeusWorldPage() {
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between rounded border border-[rgba(104,174,205,0.2)] bg-[#101e2d] p-3 transition hover:border-[#51ddf2]"
               >
                 <span className="flex items-center gap-2.5 text-[#e9f0f5]">
@@ -1019,6 +1186,8 @@ export default function ZeusWorldPage() {
               <input
                 type="text"
                 required
+                minLength={2}
+                maxLength={100}
                 placeholder="Your name"
                 value={contactForm.name}
                 onChange={(e) =>
@@ -1029,6 +1198,7 @@ export default function ZeusWorldPage() {
               <input
                 type="email"
                 required
+                maxLength={254}
                 placeholder="Your email"
                 value={contactForm.email}
                 onChange={(e) =>
@@ -1039,6 +1209,8 @@ export default function ZeusWorldPage() {
               <textarea
                 rows={3}
                 required
+                minLength={10}
+                maxLength={2000}
                 placeholder="Message..."
                 value={contactForm.message}
                 onChange={(e) =>
@@ -1046,12 +1218,25 @@ export default function ZeusWorldPage() {
                 }
                 className="w-full rounded border border-[rgba(104,174,205,0.2)] bg-[#080e18] px-3 py-2 text-xs text-[#e9f0f5] placeholder-[#677c8d] outline-none focus:border-[#51ddf2]"
               />
+              {contactStatus && (
+                <p
+                  role="status"
+                  className={`rounded border px-3 py-2 text-[11px] ${
+                    contactStatus.type === "error"
+                      ? "border-rose-400/35 bg-rose-500/10 text-rose-200"
+                      : "border-[#51ddf2]/35 bg-[#51ddf2]/10 text-[#51ddf2]"
+                  }`}
+                >
+                  {contactStatus.message}
+                </p>
+              )}
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#51ddf2] py-2.5 font-mono-hud text-xs font-semibold tracking-[0.12em] text-[#080e18] transition hover:bg-[#7ce8f8]"
+                disabled={submittingContact}
+                className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#51ddf2] py-2.5 font-mono-hud text-xs font-semibold tracking-[0.12em] text-[#080e18] transition hover:bg-[#7ce8f8] disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" />
-                OPEN EMAIL CLIENT
+                {submittingContact ? "VALIDATING..." : "SEND MESSAGE"}
               </button>
             </form>
           </aside>
@@ -1169,6 +1354,77 @@ export default function ZeusWorldPage() {
         </button>
         )}
       </div>
+
+      {/* GRACEFUL RESUME SUMMARY MODAL (WHEN /resume.pdf IS NOT YET UPLOADED) */}
+      {showResumeModal && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowResumeModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Resume Summary"
+            className="glass-panel w-full max-w-lg rounded-lg p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2 text-[#51ddf2]">
+                <FileText className="h-5 w-5" />
+                <h2 className="font-mono-hud text-xs font-semibold tracking-[0.14em]">
+                  RESUME // {PROFILE.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowResumeModal(false)}
+                aria-label="Close resume dialog"
+                className="rounded p-1 text-[#9aabb9] hover:bg-white/10 hover:text-[#e9f0f5]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-4 text-xs leading-relaxed text-[#e9f0f5]/90">
+              {PROFILE.biography}
+            </p>
+
+            <div className="mt-4 space-y-2 border-t border-[rgba(104,174,205,0.2)] pt-4 text-xs text-[#9aabb9]">
+              <p>
+                <span className="text-[#e9f0f5]">Education:</span>{" "}
+                {EDUCATION.degree} — {EDUCATION.institution} ({EDUCATION.period})
+              </p>
+              <p>
+                <span className="text-[#e9f0f5]">Publication:</span>{" "}
+                {PUBLICATION.title} (DOI: {PUBLICATION.doi})
+              </p>
+              <p>
+                <span className="text-[#e9f0f5]">Email:</span> {PROFILE.email}
+              </p>
+            </div>
+
+            <p className="mt-4 rounded border border-[#e5a85f]/30 bg-[#e5a85f]/10 px-3 py-2 text-[11px] text-[#e5a85f]">
+              PDF download becomes active as soon as <code>public/resume.pdf</code> is added.
+            </p>
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowResumeModal(false)}
+                className="rounded border border-white/15 px-4 py-2 font-mono-hud text-[10px] tracking-wider text-[#9aabb9] hover:text-[#e9f0f5]"
+              >
+                CLOSE
+              </button>
+              <a
+                href={`mailto:${PROFILE.email}?subject=${encodeURIComponent("Resume Request — ZEUS Portfolio")}`}
+                className="rounded bg-[#51ddf2] px-4 py-2 font-mono-hud text-[10px] font-semibold tracking-wider text-[#080e18] hover:bg-[#7ce8f8]"
+              >
+                REQUEST PDF VIA EMAIL
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

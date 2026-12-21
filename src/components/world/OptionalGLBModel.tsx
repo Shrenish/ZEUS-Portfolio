@@ -23,6 +23,8 @@ interface BoundaryState {
   failed: boolean;
 }
 
+const SAFE_LOCAL_GLB_PATTERN = /^\/models\/[a-z0-9._-]+\.glb$/i;
+
 /** Catches missing or invalid optional GLB files and restores the procedural model. */
 class ModelErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   state: BoundaryState = { failed: false };
@@ -68,6 +70,10 @@ export function OptionalGLBModel({
   rotation,
   fallback,
 }: OptionalGLBModelProps) {
+  if (!SAFE_LOCAL_GLB_PATTERN.test(src)) {
+    return <>{fallback}</>;
+  }
+
   return (
     <ModelErrorBoundary fallback={fallback}>
       <Suspense fallback={fallback}>

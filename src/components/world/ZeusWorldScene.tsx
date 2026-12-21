@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DistrictId } from "@/data/districts";
 import { WorldModelSlot } from "@/components/world/WorldModelSlot";
 
@@ -19,10 +19,12 @@ interface ZeusWorldSceneProps {
   mobileMove: "forward" | "backward" | "left" | "right" | null;
   mobileJump: boolean;
   selectedProjectId: string;
+  resetSignal?: number;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: string) => void;
   onHoverDistrict: (id: DistrictId | null) => void;
   onInteract: (id: DistrictId) => void;
+  onWebGLError?: () => void;
 }
 
 const DISTRICT_POSITIONS: Record<DistrictId, Vec3> = {
@@ -89,6 +91,14 @@ function IslandTerrain() {
 
     return { rock, beach, grass };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      geometries.rock.dispose();
+      geometries.beach.dispose();
+      geometries.grass.dispose();
+    };
+  }, [geometries]);
 
   return (
     <group>
@@ -654,10 +664,12 @@ function CameraRig({
   activeDistrict,
   zoom,
   orbitFocus,
+  resetSignal,
 }: {
   activeDistrict: DistrictId | null;
   zoom: number;
   orbitFocus: boolean;
+  resetSignal?: number;
 }) {
   const { camera, pointer, size, gl } = useThree();
   const desired = useRef(new THREE.Vector3(8, 22, 28));
@@ -665,6 +677,11 @@ function CameraRig({
   const orbitAngle = useRef(0);
   const drag = useRef({ active: false, x: 0, y: 0 });
   const dragAngles = useRef({ azimuth: 0, polar: 0 });
+
+  useEffect(() => {
+    dragAngles.current = { azimuth: 0, polar: 0 };
+    orbitAngle.current = 0;
+  }, [resetSignal]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -819,12 +836,14 @@ function ExplorerController({
   paused,
   mobileMove,
   mobileJump,
+  resetSignal,
   onInteract,
 }: {
   enabled: boolean;
   paused: boolean;
   mobileMove: "forward" | "backward" | "left" | "right" | null;
   mobileJump: boolean;
+  resetSignal?: number;
   onInteract: (id: DistrictId) => void;
 }) {
   const avatar = useRef<THREE.Group>(null);
@@ -852,6 +871,15 @@ function ExplorerController({
   useEffect(() => {
     if (mobileJump) jumpRequested.current = true;
   }, [mobileJump]);
+
+  useEffect(() => {
+    if (!avatar.current) return;
+    avatar.current.position.set(...PLAYER_SPAWN);
+    yaw.current = 0;
+    verticalVelocity.current = 0;
+    grounded.current = true;
+    jumpRequested.current = false;
+  }, [resetSignal]);
 
   useEffect(() => {
     if (!enabled) {
@@ -1078,6 +1106,7 @@ function WorldContents({
   mobileMove,
   mobileJump,
   selectedProjectId,
+  resetSignal,
   onSelectDistrict,
   onSelectProject,
   onHoverDistrict,
@@ -1222,42 +1251,69 @@ function WorldContents({
 
         <Vegetation />
         <DistrictLighting />
-        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} mobileMove={mobileMove} mobileJump={mobileJump} onInteract={onInteract} />
+        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} mobileMove={mobileMove} mobileJump={mobileJump} resetSignal={resetSignal} onInteract={onInteract} />
       </group>
       {explorationMode === "camera" && (
-        <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />
+        <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} resetSignal={resetSignal} />
       )}
     </>
   );
 }
 
+class WebGLErrorBoundary extends Component<
+  { children: ReactNode; onError?: () => void },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError?.();
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
 export default function ZeusWorldScene(props: ZeusWorldSceneProps) {
+  const { onWebGLError } = props;
+
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <Canvas
-        shadows
-        dpr={[1, 1.45]}
-        camera={{ position: [8, 22, 28], fov: 34, near: 0.1, far: 120 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          gl.outputColorSpace = THREE.SRGBColorSpace;
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.12;
-          gl.shadowMap.enabled = true;
-          gl.shadowMap.type = THREE.PCFSoftShadowMap;
-        }}
-        fallback={
-          <img
-            src="/images/zeus-world-map.jpg"
-            alt="ZEUS miniature world with seven portfolio districts"
-            className="h-full w-full object-contain"
-          />
-        }
-      >
-        <Suspense fallback={null}>
-          <WorldContents {...props} />
-        </Suspense>
-      </Canvas>
+      <WebGLErrorBoundary onError={onWebGLError}>
+        <Canvas
+          shadows
+          dpr={[1, 1.45]}
+          camera={{ position: [8, 22, 28], fov: 34, near: 0.1, far: 120 }}
+          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.outputColorSpace = THREE.SRGBColorSpace;
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.12;
+            gl.shadowMap.enabled = true;
+            gl.shadowMap.type = THREE.PCFSoftShadowMap;
+            gl.domElement.addEventListener("webglcontextlost", (event) => {
+              event.preventDefault();
+              onWebGLError?.();
+            });
+          }}
+          fallback={
+            <img
+              src="/images/zeus-world-map.jpg"
+              alt="ZEUS miniature world with seven portfolio districts"
+              className="h-full w-full object-cover"
+            />
+          }
+        >
+          <Suspense fallback={null}>
+            <WorldContents {...props} />
+          </Suspense>
+        </Canvas>
+      </WebGLErrorBoundary>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(7,19,33,0.48)_100%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#071321]/55 to-transparent" />
     </div>

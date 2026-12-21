@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --max-warnings=0"
+    "lint": "eslint . --max-warnings=0",
+    "test": "node --experimental-strip-types --test src/lib/contactValidation.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

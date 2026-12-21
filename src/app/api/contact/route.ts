@@ -1,20 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateContactPayload } from "@/lib/contactValidation";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 10;
 
 // Best-effort in-memory limiter for single-instance runtimes.
+// For multi-instance serverless deployments, replace with a shared store (e.g., Upstash Redis).
 const rateStore = new Map<string, { count: number; resetAt: number }>();
-
-function stripControlChars(value: string): string {
-  return value.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
-}
-
-function isValidEmail(email: string): boolean {
-  if (email.length > 254) return false;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-}
 
 function getClientKey(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -82,35 +75,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+  const validation = validateContactPayload(parsed);
+  if (!validation.valid) {
     return NextResponse.json(
-      { ok: false, error: "Invalid request structure." },
-      { status: 422 }
-    );
-  }
-
-  const record = parsed as Record<string, unknown>;
-  const name = typeof record.name === "string" ? stripControlChars(record.name) : "";
-  const email = typeof record.email === "string" ? stripControlChars(record.email) : "";
-  const message =
-    typeof record.message === "string"
-      ? record.message.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim()
-      : "";
-
-  const fieldErrors: Record<string, string> = {};
-  if (name.length < 2 || name.length > 100) {
-    fieldErrors.name = "Name must be between 2 and 100 characters.";
-  }
-  if (!isValidEmail(email)) {
-    fieldErrors.email = "Please enter a valid email address.";
-  }
-  if (message.length < 10 || message.length > 2000) {
-    fieldErrors.message = "Message must be between 10 and 2000 characters.";
-  }
-
-  if (Object.keys(fieldErrors).length > 0) {
-    return NextResponse.json(
-      { ok: false, error: "Validation failed.", fields: fieldErrors },
+      { ok: false, error: "Validation failed.", fields: validation.fields },
       { status: 422 }
     );
   }

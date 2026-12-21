@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const geistSans = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist-sans",
 });
 
-const jetbrains = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
-  title: "ZEUS — Shrenish Saravanan | Software Developer & AI Engineer",
+  title: "Shrenish Saravanan | Software Developer & AI Engineer",
   description:
-    "Interactive miniature world portfolio of Shrenish Saravanan featuring 7 explorable districts: About, Projects, Skills, Experience, Achievements, Research, and Contact.",
+    "Explore the portfolio of Shrenish Saravanan, a software developer and AI engineer building AI-enabled applications, backend systems, and practical software experiences.",
+  openGraph: {
+    title: "Shrenish Saravanan | Software Developer & AI Engineer",
+    description:
+      "Persistent interactive architectural miniature world portfolio featuring seven unique districts.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -25,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#070d16] text-[#eef6ff] antialiased selection:bg-[#38e2ff]/30 selection:text-white">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="min-h-screen bg-[#080e18] text-[#e9f0f5] antialiased selection:bg-[#51ddf2]/25 selection:text-[#e9f0f5]">
         {children}
       </body>
     </html>

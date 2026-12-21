@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Award,
@@ -17,6 +17,8 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import {
@@ -35,6 +37,7 @@ import { SkillsPanel } from "@/components/panels/SkillsPanel";
 import { ContactPanel } from "@/components/panels/ContactPanel";
 import { StaticWorldFallback } from "@/components/world/StaticWorldFallback";
 import type { MobileMoveDir } from "@/components/world/ExplorerMode";
+import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
 
 const WorldScene = dynamic(
   () => import("@/components/world/WorldScene").then((m) => m.WorldScene),
@@ -76,6 +79,29 @@ export default function ZeusWorldPage() {
   const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
   const [mobileMove, setMobileMove] = useState<MobileMoveDir>(null);
   const [mobileJump, setMobileJump] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      soundCleanupRef.current?.();
+      soundCleanupRef.current = null;
+    };
+  }, []);
+
+  function toggleAmbientSound() {
+    if (soundEnabled) {
+      soundCleanupRef.current?.();
+      soundCleanupRef.current = null;
+      setSoundEnabled(false);
+      return;
+    }
+    const stop = createAmbientSoundscape();
+    if (stop) {
+      soundCleanupRef.current = stop;
+      setSoundEnabled(true);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +261,24 @@ export default function ZeusWorldPage() {
             </button>
           </div>
         )}
+
+        {/* Opt-in Ambient Ocean & Wind Soundscape */}
+        <button
+          type="button"
+          onClick={toggleAmbientSound}
+          aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? "Mute ambient ocean sound" : "Enable ambient ocean sound"}
+          className="hud-pill fixed right-4 top-32 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-slate-300 transition hover:border-[#38e0ff] hover:text-[#38e0ff]"
+        >
+          {soundEnabled ? (
+            <Volume2 className="h-3.5 w-3.5 text-[#38e0ff]" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5" />
+          )}
+          <span className="hidden sm:inline">
+            {soundEnabled ? "AMBIENCE ON" : "SOUND OFF"}
+          </span>
+        </button>
 
         {/* Explorer Proximity Indicator & Mobile Controls */}
         {explorationMode === "character" && !selectedDistrict && (

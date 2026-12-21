@@ -1,8 +1,14 @@
 :root {
-  --zeus-bg: #050b14;
-  --zeus-panel: rgba(8, 18, 32, 0.78);
-  --zeus-border: rgba(56, 224, 255, 0.28);
-  --zeus-accent: #38e0ff;
-  --zeus-amber: #f5b95b;
-  --zeus-text: #eaf4ff;
+  --zeus-bg: #080e16;
+  --zeus-bg-secondary: #101923;
+  --zeus-surface: #18232e;
+  --zeus-surface-elevated: #202d39;
+  --zeus-text: #eae6dc;
+  --zeus-text-secondary: #a7adb0;
+  --zeus-text-muted: #858b8d;
+  --zeus-accent: #d6a66a;
+  --zeus-accent-warm: #f5b95b;
+  --zeus-cyan: #38e0ff;
+  --zeus-terrain: #4a5d3b;
+  --zeus-border: #2a3540;
 }

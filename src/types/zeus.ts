@@ -9,11 +9,12 @@ export type DistrictId =
 
 export type NavRoute =
   | "HOME"
-  | "WORLD"
-  | "WORK"
   | "ABOUT"
+  | "PROJECTS"
   | "STACK"
-  | "JOURNEY"
+  | "EXPERIENCE"
+  | "ACHIEVEMENTS"
+  | "RESEARCH"
   | "CONTACT";
 
 export interface GlbAssetSpec {

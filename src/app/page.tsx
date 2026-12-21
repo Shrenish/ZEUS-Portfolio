@@ -12,8 +12,6 @@ import {
   ExternalLink,
   FileText,
   Minus,
-  MousePointer2,
-  PersonStanding,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -36,7 +34,6 @@ import { CareerPanel } from "@/components/panels/CareerPanel";
 import { SkillsPanel } from "@/components/panels/SkillsPanel";
 import { ContactPanel } from "@/components/panels/ContactPanel";
 import { StaticWorldFallback } from "@/components/world/StaticWorldFallback";
-import type { MobileMoveDir } from "@/components/world/ExplorerMode";
 import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
 
 const WorldScene = dynamic(
@@ -46,9 +43,11 @@ const WorldScene = dynamic(
 
 const ROUTE_TO_DISTRICT: Partial<Record<NavRoute, DistrictId>> = {
   ABOUT: "district-01",
-  WORK: "district-02",
+  PROJECTS: "district-02",
   STACK: "district-03",
-  JOURNEY: "district-04",
+  EXPERIENCE: "district-04",
+  ACHIEVEMENTS: "district-05",
+  RESEARCH: "district-06",
   CONTACT: "district-07",
 };
 
@@ -76,10 +75,6 @@ export default function ZeusWorldPage() {
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
-  const [explorationMode, setExplorationMode] = useState<"camera" | "character">("camera");
-  const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
-  const [mobileMove, setMobileMove] = useState<MobileMoveDir>(null);
-  const [mobileJump, setMobileJump] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const soundCleanupRef = useRef<(() => void) | null>(null);
 
@@ -137,12 +132,12 @@ export default function ZeusWorldPage() {
     const routeEntry = Object.entries(ROUTE_TO_DISTRICT).find(
       ([, dId]) => dId === id
     );
-    setActiveRoute((routeEntry?.[0] as NavRoute) ?? "WORLD");
+    setActiveRoute((routeEntry?.[0] as NavRoute) ?? "HOME");
   }
 
   function handleSelectRoute(route: NavRoute) {
     setActiveRoute(route);
-    if (route === "HOME" || route === "WORLD") {
+    if (route === "HOME") {
       handleResetView();
       return;
     }
@@ -152,11 +147,8 @@ export default function ZeusWorldPage() {
 
   function handleResetView() {
     resetView();
-    setExplorationMode("camera");
     setOrbitFocus(false);
     setZoom(1);
-    setMobileMove(null);
-    setMobileJump(false);
     setResetSignal((n) => n + 1);
   }
 
@@ -193,7 +185,16 @@ export default function ZeusWorldPage() {
       />
 
       <main className="relative h-full w-full overflow-hidden pt-16">
-        {!mounted ? null : webglAvailable ? (
+        {!mounted ? (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[#080E16]">
+            <p className="font-mono-hud text-sm font-semibold tracking-[0.28em] text-[#EAE6DC]">
+              ZEUS
+            </p>
+            <div className="mt-3 h-0.5 w-16 overflow-hidden rounded bg-[#18232E]">
+              <div className="h-full w-1/2 animate-pulse bg-[#D6A66A]" />
+            </div>
+          </div>
+        ) : webglAvailable ? (
           <WorldScene
             selectedDistrict={selectedDistrict}
             hoveredDistrict={hoveredDistrict}
@@ -203,21 +204,13 @@ export default function ZeusWorldPage() {
             orbitFocus={orbitFocus}
             resetSignal={resetSignal}
             quality={quality}
-            explorationMode={explorationMode}
-            mobileMove={mobileMove}
-            mobileJump={mobileJump}
-            onSelectDistrict={(id) => {
-              setExplorationMode("camera");
-              handleSelectDistrict(id);
-            }}
+            onSelectDistrict={handleSelectDistrict}
             onSelectProject={(pId) => {
-              setExplorationMode("camera");
               setSelectedProjectId(pId);
               handleSelectDistrict("district-02");
             }}
             onHoverDistrict={setHoveredDistrict}
             onZoomChange={setZoom}
-            onNearbyChange={setNearbyDistrict}
             onBackgroundClick={handleResetView}
             onWebGLError={() => setWebglAvailable(false)}
           />
@@ -229,51 +222,16 @@ export default function ZeusWorldPage() {
           />
         )}
 
-        {/* Camera / Explorer Mode Switch */}
-        {!selectedDistrict && webglAvailable && (
-          <div className="hud-pill fixed right-4 top-20 z-30 flex items-center gap-1 rounded-lg p-1 font-mono-hud text-[10px]">
-            <button
-              type="button"
-              onClick={() => setExplorationMode("camera")}
-              aria-pressed={explorationMode === "camera"}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 transition ${
-                explorationMode === "camera"
-                  ? "bg-[#38e0ff]/15 text-[#38e0ff]"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <MousePointer2 className="h-3.5 w-3.5" />
-              CAMERA
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAutoRotate(false);
-                setExplorationMode("character");
-              }}
-              aria-pressed={explorationMode === "character"}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 transition ${
-                explorationMode === "character"
-                  ? "bg-[#38e0ff]/15 text-[#38e0ff]"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <PersonStanding className="h-3.5 w-3.5" />
-              EXPLORE
-            </button>
-          </div>
-        )}
-
         {/* Opt-in Ambient Ocean & Wind Soundscape */}
         <button
           type="button"
           onClick={toggleAmbientSound}
           aria-pressed={soundEnabled}
           aria-label={soundEnabled ? "Mute ambient ocean sound" : "Enable ambient ocean sound"}
-          className="hud-pill fixed right-4 top-32 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-slate-300 transition hover:border-[#38e0ff] hover:text-[#38e0ff]"
+          className="hud-pill fixed right-4 top-20 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-[#A7ADB0] transition hover:border-[#D6A66A] hover:text-[#EAE6DC]"
         >
           {soundEnabled ? (
-            <Volume2 className="h-3.5 w-3.5 text-[#38e0ff]" />
+            <Volume2 className="h-3.5 w-3.5 text-[#D6A66A]" />
           ) : (
             <VolumeX className="h-3.5 w-3.5" />
           )}
@@ -287,7 +245,7 @@ export default function ZeusWorldPage() {
           <div
             role="group"
             aria-label="Graphics quality"
-            className="hud-pill fixed right-4 top-44 z-30 hidden items-center gap-0.5 rounded-md p-1 font-mono-hud text-[9px] sm:flex"
+            className="hud-pill fixed right-4 top-32 z-30 hidden items-center gap-0.5 rounded-md p-1 font-mono-hud text-[9px] sm:flex"
           >
             {(["low", "medium", "high"] as const).map((level) => (
               <button
@@ -297,89 +255,14 @@ export default function ZeusWorldPage() {
                 aria-pressed={quality === level}
                 className={`rounded px-1.5 py-0.5 uppercase tracking-wider transition ${
                   quality === level
-                    ? "bg-[#38e0ff]/20 text-[#38e0ff]"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-[#D6A66A]/20 text-[#D6A66A]"
+                    : "text-[#858B8D] hover:text-[#EAE6DC]"
                 }`}
               >
                 {level === "medium" ? "MED" : level}
               </button>
             ))}
           </div>
-        )}
-
-        {/* Explorer Proximity Indicator & Mobile Controls */}
-        {explorationMode === "character" && !selectedDistrict && (
-          <>
-            {nearbyDistrict && (
-              <button
-                type="button"
-                onClick={() => {
-                  setExplorationMode("camera");
-                  handleSelectDistrict(nearbyDistrict);
-                }}
-                className="hud-pill fixed bottom-24 left-1/2 z-40 -translate-x-1/2 rounded-md px-4 py-2 font-mono-hud text-[11px] text-[#38e0ff]"
-              >
-                PRESS E OR TAP TO OPEN{" "}
-                {DISTRICTS.find((d) => d.id === nearbyDistrict)?.name}
-              </button>
-            )}
-
-            <div className="fixed bottom-24 left-4 z-40 grid grid-cols-3 gap-1.5 md:hidden" aria-label="Touch movement controls">
-              <span />
-              <button
-                type="button"
-                aria-label="Move forward"
-                className="hud-pill touch-none rounded-lg p-3 text-[#eaf4ff]"
-                onPointerDown={(e) => { e.preventDefault(); setMobileMove("forward"); }}
-                onPointerUp={() => setMobileMove(null)}
-                onPointerCancel={() => setMobileMove(null)}
-              >
-                ↑
-              </button>
-              <span />
-              <button
-                type="button"
-                aria-label="Turn left"
-                className="hud-pill touch-none rounded-lg p-3 text-[#eaf4ff]"
-                onPointerDown={(e) => { e.preventDefault(); setMobileMove("left"); }}
-                onPointerUp={() => setMobileMove(null)}
-                onPointerCancel={() => setMobileMove(null)}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                aria-label="Move backward"
-                className="hud-pill touch-none rounded-lg p-3 text-[#eaf4ff]"
-                onPointerDown={(e) => { e.preventDefault(); setMobileMove("backward"); }}
-                onPointerUp={() => setMobileMove(null)}
-                onPointerCancel={() => setMobileMove(null)}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                aria-label="Turn right"
-                className="hud-pill touch-none rounded-lg p-3 text-[#eaf4ff]"
-                onPointerDown={(e) => { e.preventDefault(); setMobileMove("right"); }}
-                onPointerUp={() => setMobileMove(null)}
-                onPointerCancel={() => setMobileMove(null)}
-              >
-                →
-              </button>
-            </div>
-
-            <button
-              type="button"
-              aria-label="Jump"
-              className="hud-pill fixed bottom-28 right-5 z-40 rounded-full px-5 py-4 font-mono-hud text-[10px] font-semibold text-[#38e0ff] md:hidden"
-              onPointerDown={(e) => { e.preventDefault(); setMobileJump(true); }}
-              onPointerUp={() => setMobileJump(false)}
-              onPointerCancel={() => setMobileJump(false)}
-            >
-              JUMP
-            </button>
-          </>
         )}
 
         {/* Overview Left World Districts Sidebar */}

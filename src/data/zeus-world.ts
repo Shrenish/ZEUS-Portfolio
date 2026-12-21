@@ -10,11 +10,12 @@ import {
 
 export const NAV_ROUTES: NavRoute[] = [
   "HOME",
-  "WORLD",
-  "WORK",
   "ABOUT",
+  "PROJECTS",
   "STACK",
-  "JOURNEY",
+  "EXPERIENCE",
+  "ACHIEVEMENTS",
+  "RESEARCH",
   "CONTACT",
 ];
 

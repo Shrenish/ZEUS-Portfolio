@@ -15,6 +15,7 @@ interface ZeusWorldSceneProps {
   autoRotate: boolean;
   orbitFocus: boolean;
   explorationMode: "camera" | "character";
+  mobileMove: "forward" | "backward" | "left" | "right" | null;
   selectedProjectId: string;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: string) => void;
@@ -611,10 +612,58 @@ function CameraRig({
   zoom: number;
   orbitFocus: boolean;
 }) {
-  const { camera, pointer, size } = useThree();
+  const { camera, pointer, size, gl } = useThree();
   const desired = useRef(new THREE.Vector3(8, 22, 28));
   const target = useRef(new THREE.Vector3(0, 0.1, 0));
   const orbitAngle = useRef(0);
+  const drag = useRef({ active: false, x: 0, y: 0 });
+  const dragAngles = useRef({ azimuth: 0, polar: 0 });
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      drag.current = { active: true, x: event.clientX, y: event.clientY };
+      canvas.style.cursor = "grabbing";
+      try { canvas.setPointerCapture(event.pointerId); } catch { /* capture is optional */ }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag.current.active) return;
+      const dx = event.clientX - drag.current.x;
+      const dy = event.clientY - drag.current.y;
+      drag.current.x = event.clientX;
+      drag.current.y = event.clientY;
+      dragAngles.current.azimuth -= dx / Math.max(size.width, 1) * Math.PI * 1.25;
+      dragAngles.current.polar = THREE.MathUtils.clamp(
+        dragAngles.current.polar + dy / Math.max(size.height, 1) * Math.PI * 0.7,
+        -0.52,
+        0.42
+      );
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      drag.current.active = false;
+      canvas.style.cursor = "grab";
+      try {
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      } catch { /* capture may already be released */ }
+    };
+    const onContextMenu = (event: Event) => event.preventDefault();
+
+    canvas.style.cursor = "grab";
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", onPointerUp);
+    canvas.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      canvas.style.cursor = "";
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointercancel", onPointerUp);
+      canvas.removeEventListener("contextmenu", onContextMenu);
+    };
+  }, [gl, size.width, size.height]);
 
   useFrame((_, delta) => {
     const focus = activeDistrict ? DISTRICT_POSITIONS[activeDistrict] : [0, 0, 0] as Vec3;
@@ -623,26 +672,27 @@ function CameraRig({
     const distance = (29 / Math.max(zoom, 1)) * fitFactor;
     const detailed = Boolean(activeDistrict && orbitFocus);
 
-    if (detailed) {
-      orbitAngle.current += delta * 0.22;
-      target.current.set(focus[0], 0.8, focus[2]);
-      desired.current.set(
-        focus[0] + Math.sin(orbitAngle.current) * distance * 0.48,
-        distance * 0.72,
-        focus[2] + Math.cos(orbitAngle.current) * distance * 0.72
-      );
-    } else {
-      orbitAngle.current = 0;
-      const pan = activeDistrict ? 0.075 : 0;
-      target.current.set(focus[0] * pan, 0.15, focus[2] * pan);
-      desired.current.set(
-        8 + pointer.x * 0.34,
-        distance * 0.72 - pointer.y * 0.18,
-        distance * 0.94
-      );
-    }
+    if (detailed) orbitAngle.current += delta * 0.13;
+    else orbitAngle.current = 0;
 
-    camera.position.lerp(desired.current, 1 - Math.exp(-delta * 2.8));
+    // Preserve an overview-safe target while a drawer is open.
+    const targetFocus = detailed ? focus : [0, 0, 0] as Vec3;
+    target.current.set(targetFocus[0], detailed ? 0.8 : 0.15, targetFocus[2]);
+
+    const baseTheta = Math.atan2(0.25, 0.94);
+    const basePolar = Math.acos(0.72 / Math.sqrt(0.25 * 0.25 + 0.72 * 0.72 + 0.94 * 0.94));
+    const theta = baseTheta + dragAngles.current.azimuth + orbitAngle.current + pointer.x * 0.035;
+    const polar = THREE.MathUtils.clamp(basePolar + dragAngles.current.polar + pointer.y * 0.025, 0.46, 1.32);
+    const radius = distance * Math.sqrt(0.25 * 0.25 + 0.72 * 0.72 + 0.94 * 0.94);
+    const horizontal = Math.sin(polar) * radius;
+
+    desired.current.set(
+      target.current.x + Math.sin(theta) * horizontal,
+      target.current.y + Math.cos(polar) * radius,
+      target.current.z + Math.cos(theta) * horizontal
+    );
+
+    camera.position.lerp(desired.current, 1 - Math.exp(-delta * 3.1));
     camera.lookAt(target.current);
   });
 
@@ -718,6 +768,7 @@ function ExplorerController({
   const keys = useRef(new Set<string>());
   const yaw = useRef(0);
   const nearbyRef = useRef<DistrictId | null>(null);
+  const mobileMoveRef = useRef<"forward" | "backward" | "left" | "right" | null>(null);
   const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
   const onInteractRef = useRef(onInteract);
   const { camera, gl } = useThree();
@@ -725,6 +776,10 @@ function ExplorerController({
   useEffect(() => {
     onInteractRef.current = onInteract;
   }, [onInteract]);
+
+  useEffect(() => {
+    mobileMoveRef.current = mobileMove;
+  }, [mobileMove]);
 
   useEffect(() => {
     if (!enabled) {
@@ -783,15 +838,16 @@ function ExplorerController({
     if (!enabled || paused || !avatar.current) return;
 
     const input = keys.current;
-    if (input.has("a") || input.has("arrowleft")) yaw.current += TURN_SPEED * delta;
-    if (input.has("d") || input.has("arrowright")) yaw.current -= TURN_SPEED * delta;
+    const mobile = mobileMoveRef.current;
+    if (input.has("a") || input.has("arrowleft") || mobile === "left") yaw.current += TURN_SPEED * delta;
+    if (input.has("d") || input.has("arrowright") || mobile === "right") yaw.current -= TURN_SPEED * delta;
 
     const forward = new THREE.Vector3(Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     const backward = forward.clone().negate();
     const direction = new THREE.Vector3();
 
-    if (input.has("w") || input.has("arrowup")) direction.add(forward);
-    if (input.has("s") || input.has("arrowdown")) direction.add(backward);
+    if (input.has("w") || input.has("arrowup") || mobile === "forward") direction.add(forward);
+    if (input.has("s") || input.has("arrowdown") || mobile === "backward") direction.add(backward);
 
     if (direction.lengthSq() > 0) {
       direction.normalize();
@@ -849,10 +905,8 @@ function ExplorerController({
     camera.lookAt(lookTarget);
   });
 
-  if (!enabled) return null;
-
   return (
-    <group ref={avatar} position={PLAYER_SPAWN}>
+    <group ref={avatar} position={PLAYER_SPAWN} visible={enabled}>
       <ExplorerAvatar />
       {nearbyDistrict && (
         <Html position={[0, 2.55, 0]} center distanceFactor={13} zIndexRange={[90, 0]}>
@@ -880,10 +934,12 @@ function WorldContents({
   autoRotate,
   orbitFocus,
   explorationMode,
+  mobileMove,
   selectedProjectId,
   onSelectDistrict,
   onSelectProject,
   onHoverDistrict,
+  onInteract,
 }: ZeusWorldSceneProps) {
   const world = useRef<THREE.Group>(null);
 
@@ -1023,7 +1079,7 @@ function WorldContents({
 
         <Vegetation />
         <DistrictLighting />
-        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} onInteract={onInteract} />
+        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} mobileMove={mobileMove} onInteract={onInteract} />
       </group>
       {explorationMode === "camera" && (
         <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />

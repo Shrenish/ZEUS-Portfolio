@@ -619,17 +619,48 @@ export default function ZeusWorldPage() {
 
         {/* HERO EDITORIAL HEADLINE (MATCHING VISION REFERENCE) */}
         {!activeDistrict && (
-          <div className="pointer-events-none fixed left-6 top-36 z-20 hidden max-w-xs border-l-2 border-[#51ddf2]/55 pl-4 md:block">
-            <h1 className="text-3xl font-light leading-[1.12] tracking-tight text-[#e9f0f5] lg:text-4xl">
+          <div className="pointer-events-none fixed left-6 top-36 z-20 hidden max-w-xs border-l-2 border-[#35d7ff]/55 pl-4 md:block">
+            <h1 className="text-3xl font-light leading-[1.12] tracking-tight text-[#e6edf5] lg:text-4xl">
               Explore My
               <span className="mt-0.5 block font-normal">
-                Digital <span className="text-[#e5a85f]">Universe</span>
+                Digital <span className="text-[#f3b76a]">Universe</span>
               </span>
             </h1>
             <p className="mt-3 text-xs leading-relaxed text-[#9aabb9]">
               A 7-District Portfolio World of Innovation, Code &amp; Creativity
             </p>
           </div>
+        )}
+
+        {/* TRANSLUCENT LEFT WORLD DISTRICTS SIDEBAR */}
+        {!activeDistrict && (
+          <aside
+            aria-label="World Districts Legend"
+            className="fixed left-4 top-[17.5rem] z-30 hidden w-56 rounded-lg border border-cyan-400/25 bg-slate-950/65 p-2.5 backdrop-blur-md lg:block"
+          >
+            <p className="mb-2 px-2 font-mono-hud text-[9px] font-semibold tracking-[0.18em] text-[#35d7ff]">
+              WORLD DISTRICTS
+            </p>
+            <div className="space-y-1">
+              {DISTRICTS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => selectDistrict(d.id)}
+                  onMouseEnter={() => setHoveredDistrict(d.id)}
+                  onMouseLeave={() => setHoveredDistrict(null)}
+                  className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono-hud text-[10px] transition ${
+                    hoveredDistrict === d.id
+                      ? "bg-[#35d7ff]/15 text-[#35d7ff]"
+                      : "text-[#e6edf5]/85 hover:bg-white/5 hover:text-[#35d7ff]"
+                  }`}
+                >
+                  <span className="text-[9px] text-[#35d7ff]">{d.code}</span>
+                  <span className="truncate">{d.label}</span>
+                </button>
+              ))}
+            </div>
+          </aside>
         )}
 
         {/* INTERACTIVE ISLAND MINI-MAP */}

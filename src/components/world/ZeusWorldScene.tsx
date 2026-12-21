@@ -19,6 +19,7 @@ import { OceanSurface } from "@/components/world/scene/OceanSurface";
 import { CoastalTerrain } from "@/components/world/scene/CoastalTerrain";
 import { WorldLighting } from "@/components/world/scene/WorldLighting";
 import { ViaductNetwork } from "@/components/world/scene/ViaductNetwork";
+import { SkyDome } from "@/components/world/scene/SkyDome";
 import { Tree } from "@/components/world/architecture/SharedProps";
 import {
   AchievementArchitecture,
@@ -205,11 +206,12 @@ function DistrictLabel({
   onSelect: (id: DistrictId) => void;
 }) {
   const label = DISTRICT_LABELS[id];
+  const expanded = active || hovered;
   return (
     <Html
       position={[0, label.height, 0]}
       center
-      distanceFactor={20}
+      distanceFactor={22}
       zIndexRange={[80, 0]}
     >
       <button
@@ -221,26 +223,26 @@ function DistrictLabel({
         className="group pointer-events-auto flex flex-col items-center focus:outline-none"
       >
         <div
-          className={`min-w-max rounded-md border px-2.5 py-1.5 text-left backdrop-blur-xl transition-all duration-300 ${
-            active || hovered
-              ? "border-[#51ddf2] bg-[#0a1d2f]/95 shadow-[0_0_24px_rgba(81,221,242,0.28)]"
-              : "border-[rgba(104,174,205,0.42)] bg-[#071523]/88 hover:border-[#51ddf2]"
+          className={`min-w-max rounded border px-2 py-1 text-left backdrop-blur-md transition-all duration-300 ${
+            expanded
+              ? "border-[#35d7ff] bg-[#081626]/95 shadow-[0_0_20px_rgba(53,215,255,0.28)]"
+              : "border-[rgba(104,174,205,0.38)] bg-[#061220]/82 hover:border-[#35d7ff]"
           }`}
         >
-          <span className="block font-mono-hud text-[9px] tracking-[0.18em] text-[#51ddf2]">
-            {label.code} {"//"}
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-mono-hud text-[9px] font-semibold tracking-[0.08em] text-[#e6edf5]">
+            <span className="text-[#35d7ff]">{label.code}</span>
+            <span>{label.title}</span>
           </span>
-          <span className="block text-[10px] font-semibold tracking-[0.06em] text-[#eef6ff]">
-            {label.title}
-          </span>
-          <span className="block text-[8px] text-[#9aabb9]">
-            {label.subtitle}
-          </span>
+          {expanded && (
+            <span className="mt-0.5 block whitespace-nowrap text-[8px] text-[#9aabb9]">
+              {label.subtitle}
+            </span>
+          )}
         </div>
-        <span className="h-3.5 w-px bg-[#51ddf2]/65" />
+        <span className="h-2.5 w-px bg-[#35d7ff]/65" />
         <span
           className={`h-1.5 w-1.5 rounded-full ${
-            active ? "bg-[#e5a85f]" : "bg-[#51ddf2]"
+            active ? "bg-[#f3b76a]" : "bg-[#35d7ff]"
           }`}
         />
       </button>
@@ -541,9 +543,9 @@ function CameraRig({
     const targetFocus = detailed ? focus : ([0, 0, 0] as Vec3);
     target.current.set(targetFocus[0], detailed ? 0.85 : 0.15, targetFocus[2]);
 
-    const baseTheta = Math.atan2(0.18, 0.96);
+    const baseTheta = Math.atan2(0.2, 0.96);
     const basePolar = Math.acos(
-      0.66 / Math.sqrt(0.18 * 0.18 + 0.66 * 0.66 + 0.96 * 0.96)
+      0.46 / Math.sqrt(0.2 * 0.2 + 0.46 * 0.46 + 0.96 * 0.96)
     );
     const theta =
       baseTheta +
@@ -552,11 +554,11 @@ function CameraRig({
       pointer.x * 0.03;
     const polar = THREE.MathUtils.clamp(
       basePolar + dragAngles.current.polar + pointer.y * 0.02,
-      0.46,
-      1.32
+      0.42,
+      1.34
     );
     const radius =
-      distance * Math.sqrt(0.18 * 0.18 + 0.66 * 0.66 + 0.96 * 0.96);
+      distance * Math.sqrt(0.2 * 0.2 + 0.46 * 0.46 + 0.96 * 0.96);
     const horizontal = Math.sin(polar) * radius;
 
     desired.current.set(
@@ -997,6 +999,7 @@ function WorldContents({
   return (
     <>
       <WorldLighting />
+      <SkyDome />
 
       <group ref={world}>
         <OceanSurface />
@@ -1159,7 +1162,7 @@ export default function ZeusWorldScene(props: ZeusWorldSceneProps) {
         <Canvas
           shadows={enableShadows}
           dpr={dpr}
-          camera={{ position: [8, 22, 29], fov: 35, near: 0.1, far: 140 }}
+          camera={{ position: [6, 13.5, 29], fov: 35, near: 0.1, far: 160 }}
           gl={{ antialias: quality !== "low", alpha: false, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.outputColorSpace = THREE.SRGBColorSpace;

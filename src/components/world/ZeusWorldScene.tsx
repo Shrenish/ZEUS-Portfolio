@@ -667,6 +667,8 @@ function CameraRig({
 
   useEffect(() => {
     const canvas = gl.domElement;
+    const previousTouchAction = canvas.style.touchAction;
+    canvas.style.touchAction = "none";
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       drag.current = { active: true, x: event.clientX, y: event.clientY };
@@ -703,6 +705,7 @@ function CameraRig({
     canvas.addEventListener("contextmenu", onContextMenu);
     return () => {
       canvas.style.cursor = "";
+      canvas.style.touchAction = previousTouchAction;
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);

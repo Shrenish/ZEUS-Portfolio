@@ -9,6 +9,7 @@ import { IslandTerrain } from "@/components/world/IslandTerrain";
 import { WorldDistricts } from "@/components/world/WorldDistricts";
 import { WorldHotspots } from "@/components/world/WorldHotspots";
 import { WorldCamera } from "@/components/world/WorldCamera";
+import { ExplorerMode, type MobileMoveDir } from "@/components/world/ExplorerMode";
 import { StaticWorldFallback } from "@/components/world/StaticWorldFallback";
 import { useZeusGlbDiagnostics } from "@/hooks/useZeusGlbDiagnostics";
 import { DistrictId, ProjectItem } from "@/types/zeus";
@@ -21,10 +22,14 @@ interface WorldSceneProps {
   autoRotate: boolean;
   orbitFocus: boolean;
   resetSignal: number;
+  explorationMode: "camera" | "character";
+  mobileMove: MobileMoveDir;
+  mobileJump: boolean;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: ProjectItem["id"]) => void;
   onHoverDistrict: (id: DistrictId | null) => void;
   onZoomChange: (nextZoom: number) => void;
+  onNearbyChange: (district: DistrictId | null) => void;
   onBackgroundClick: () => void;
   onWebGLError: () => void;
 }
@@ -53,10 +58,14 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
   autoRotate,
   orbitFocus,
   resetSignal,
+  explorationMode,
+  mobileMove,
+  mobileJump,
   onSelectDistrict,
   onSelectProject,
   onHoverDistrict,
   onZoomChange,
+  onNearbyChange,
   onBackgroundClick,
   onWebGLError,
 }) => {
@@ -105,13 +114,24 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
               hoveredDistrict={hoveredDistrict}
               onSelectDistrict={onSelectDistrict}
             />
-            <WorldCamera
-              selectedDistrict={selectedDistrict}
-              zoom={zoom}
-              autoRotate={autoRotate}
-              orbitFocus={orbitFocus}
+            {explorationMode === "camera" && (
+              <WorldCamera
+                selectedDistrict={selectedDistrict}
+                zoom={zoom}
+                autoRotate={autoRotate}
+                orbitFocus={orbitFocus}
+                resetSignal={resetSignal}
+                onZoomChange={onZoomChange}
+              />
+            )}
+            <ExplorerMode
+              enabled={explorationMode === "character"}
+              paused={Boolean(selectedDistrict)}
+              mobileMove={mobileMove}
+              mobileJump={mobileJump}
               resetSignal={resetSignal}
-              onZoomChange={onZoomChange}
+              onNearbyChange={onNearbyChange}
+              onInteract={onSelectDistrict}
             />
           </Suspense>
         </Canvas>

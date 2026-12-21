@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { DistrictId } from "@/data/districts";
 
 type Vec3 = [number, number, number];
@@ -14,10 +14,12 @@ interface ZeusWorldSceneProps {
   zoom: number;
   autoRotate: boolean;
   orbitFocus: boolean;
+  explorationMode: "camera" | "character";
   selectedProjectId: string;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: string) => void;
   onHoverDistrict: (id: DistrictId | null) => void;
+  onInteract: (id: DistrictId) => void;
 }
 
 const DISTRICT_POSITIONS: Record<DistrictId, Vec3> = {
@@ -647,12 +649,235 @@ function CameraRig({
   return null;
 }
 
+
+const WALK_SPEED = 3.25;
+const SPRINT_SPEED = 5.1;
+const TURN_SPEED = 2.15;
+const PLAYER_SPAWN: Vec3 = [0, 0.24, 3.25];
+
+const DISTRICT_COLLIDERS: Array<{ id: DistrictId; radius: number }> = [
+  { id: "central", radius: 1.9 },
+  { id: "projects", radius: 2.35 },
+  { id: "workshop", radius: 1.85 },
+  { id: "career", radius: 2.15 },
+  { id: "achievements", radius: 1.85 },
+  { id: "research", radius: 1.8 },
+  { id: "contact", radius: 1.85 },
+];
+
+function ExplorerAvatar() {
+  return (
+    <group>
+      {/* Original neutral explorer avatar; replace with an AI-generated GLB when ready. */}
+      <mesh position={[0, 0.92, 0]} castShadow>
+        <capsuleGeometry args={[0.28, 0.7, 5, 12]} />
+        <meshStandardMaterial color="#d5a56d" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 1.63, 0]} castShadow>
+        <sphereGeometry args={[0.26, 20, 16]} />
+        <meshStandardMaterial color="#d2b08f" roughness={0.78} />
+      </mesh>
+      <mesh position={[0, 1.78, -0.025]} castShadow>
+        <sphereGeometry args={[0.265, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+        <meshStandardMaterial color="#263746" roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 1.02, 0.29]} castShadow>
+        <boxGeometry args={[0.32, 0.46, 0.12]} />
+        <meshStandardMaterial color="#315b70" roughness={0.72} />
+      </mesh>
+      <mesh position={[-0.12, 0.33, 0]} castShadow>
+        <capsuleGeometry args={[0.105, 0.38, 4, 8]} />
+        <meshStandardMaterial color="#263746" roughness={0.88} />
+      </mesh>
+      <mesh position={[0.12, 0.33, 0]} castShadow>
+        <capsuleGeometry args={[0.105, 0.38, 4, 8]} />
+        <meshStandardMaterial color="#263746" roughness={0.88} />
+      </mesh>
+      <mesh position={[0, 0.99, -0.2]} castShadow>
+        <boxGeometry args={[0.32, 0.4, 0.13]} />
+        <meshStandardMaterial color="#a9855c" roughness={0.86} />
+      </mesh>
+      <mesh position={[0, 0.075, 0]}>
+        <cylinderGeometry args={[0.55, 0.55, 0.025, 28]} />
+        <meshBasicMaterial color="#51ddf2" transparent opacity={0.28} />
+      </mesh>
+    </group>
+  );
+}
+
+function ExplorerController({
+  enabled,
+  onInteract,
+}: {
+  enabled: boolean;
+  onInteract: (id: DistrictId) => void;
+}) {
+  const avatar = useRef<THREE.Group>(null);
+  const keys = useRef(new Set<string>());
+  const yaw = useRef(0);
+  const nearbyRef = useRef<DistrictId | null>(null);
+  const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
+  const onInteractRef = useRef(onInteract);
+  const { camera, gl } = useThree();
+
+  useEffect(() => {
+    onInteractRef.current = onInteract;
+  }, [onInteract]);
+
+  useEffect(() => {
+    if (!enabled) {
+      keys.current.clear();
+      setNearbyDistrict(null);
+      nearbyRef.current = null;
+      return;
+    }
+
+    const canvas = gl.domElement;
+    const previousTabIndex = canvas.tabIndex;
+    canvas.tabIndex = 0;
+    canvas.focus();
+
+    const ignoredTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      return Boolean(target.closest("input, textarea, select, button, a, [contenteditable='true']"));
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (ignoredTarget(event.target) || document.activeElement !== canvas) return;
+      const key = event.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key)) {
+        event.preventDefault();
+        keys.current.add(key);
+      }
+      if (key === "e" && nearbyRef.current) {
+        event.preventDefault();
+        onInteractRef.current(nearbyRef.current);
+      }
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      keys.current.delete(event.key.toLowerCase());
+    };
+
+    const onBlur = () => keys.current.clear();
+    const focusCanvas = () => canvas.focus();
+
+    canvas.addEventListener("pointerdown", focusCanvas);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+
+    return () => {
+      canvas.removeEventListener("pointerdown", focusCanvas);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      canvas.tabIndex = previousTabIndex;
+      keys.current.clear();
+    };
+  }, [enabled, gl]);
+
+  useFrame((_, delta) => {
+    if (!enabled || !avatar.current) return;
+
+    const input = keys.current;
+    if (input.has("a") || input.has("arrowleft")) yaw.current += TURN_SPEED * delta;
+    if (input.has("d") || input.has("arrowright")) yaw.current -= TURN_SPEED * delta;
+
+    const forward = new THREE.Vector3(Math.sin(yaw.current), 0, -Math.cos(yaw.current));
+    const backward = forward.clone().negate();
+    const direction = new THREE.Vector3();
+
+    if (input.has("w") || input.has("arrowup")) direction.add(forward);
+    if (input.has("s") || input.has("arrowdown")) direction.add(backward);
+
+    if (direction.lengthSq() > 0) {
+      direction.normalize();
+      const speed = input.has("shift") ? SPRINT_SPEED : WALK_SPEED;
+      const nextX = avatar.current.position.x + direction.x * speed * delta;
+      const nextZ = avatar.current.position.z + direction.z * speed * delta;
+
+      // Elliptical walkable boundary keeps the explorer on the miniature island.
+      const insideIsland = (nextX * nextX) / 105 + (nextZ * nextZ) / 67 < 0.91;
+      const insideBuilding = DISTRICT_COLLIDERS.some(({ id, radius }) => {
+        const p = DISTRICT_POSITIONS[id];
+        return Math.hypot(nextX - p[0], nextZ - p[2]) < radius;
+      });
+
+      if (insideIsland && !insideBuilding) {
+        avatar.current.position.x = nextX;
+        avatar.current.position.z = nextZ;
+      }
+    }
+
+    avatar.current.rotation.y = yaw.current;
+
+    const playerPosition = avatar.current.position;
+    let nearest: DistrictId | null = null;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    (Object.keys(DISTRICT_POSITIONS) as DistrictId[]).forEach((id) => {
+      const p = DISTRICT_POSITIONS[id];
+      const distance = Math.hypot(playerPosition.x - p[0], playerPosition.z - p[2]);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = id;
+      }
+    });
+
+    const nextNearby = nearestDistance < 3.7 ? nearest : null;
+    if (nextNearby !== nearbyRef.current) {
+      nearbyRef.current = nextNearby;
+      setNearbyDistrict(nextNearby);
+    }
+
+    // Third-person follow camera with a smooth shoulder-height offset.
+    const behind = forward.clone().multiplyScalar(-5.6);
+    const desiredCamera = new THREE.Vector3(
+      playerPosition.x + behind.x,
+      playerPosition.y + 3.25,
+      playerPosition.z + behind.z
+    );
+    camera.position.lerp(desiredCamera, 1 - Math.exp(-delta * 4.2));
+    const lookTarget = new THREE.Vector3(
+      playerPosition.x + forward.x * 1.8,
+      playerPosition.y + 1.15,
+      playerPosition.z + forward.z * 1.8
+    );
+    camera.lookAt(lookTarget);
+  });
+
+  if (!enabled) return null;
+
+  return (
+    <group ref={avatar} position={PLAYER_SPAWN}>
+      <ExplorerAvatar />
+      {nearbyDistrict && (
+        <Html position={[0, 2.55, 0]} center distanceFactor={13} zIndexRange={[90, 0]}>
+          <div className="pointer-events-none whitespace-nowrap rounded-md border border-[#51ddf2]/55 bg-[#081725]/95 px-3 py-2 text-center shadow-[0_0_26px_rgba(81,221,242,0.18)] backdrop-blur-xl">
+            <span className="block font-mono-hud text-[9px] tracking-[0.17em] text-[#51ddf2]">
+              NEARBY DISTRICT
+            </span>
+            <span className="mt-0.5 block text-[11px] font-semibold text-[#edf5f7]">
+              {DISTRICT_LABELS[nearbyDistrict].title}
+            </span>
+            <span className="mt-1 block font-mono-hud text-[9px] tracking-[0.12em] text-[#e5a85f]">
+              PRESS E TO INTERACT
+            </span>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
 function WorldContents({
   activeDistrict,
   hoveredDistrict,
   zoom,
   autoRotate,
   orbitFocus,
+  explorationMode,
   selectedProjectId,
   onSelectDistrict,
   onSelectProject,
@@ -662,7 +887,9 @@ function WorldContents({
 
   useFrame((_, delta) => {
     if (!world.current) return;
-    if (autoRotate && !activeDistrict && !orbitFocus) {
+    if (explorationMode === "character") {
+      world.current.rotation.y = THREE.MathUtils.damp(world.current.rotation.y, 0, 3.2, delta);
+    } else if (autoRotate && !activeDistrict && !orbitFocus) {
       world.current.rotation.y += delta * 0.006;
     } else {
       world.current.rotation.y = THREE.MathUtils.damp(world.current.rotation.y, 0, 2.2, delta);
@@ -794,8 +1021,11 @@ function WorldContents({
 
         <Vegetation />
         <DistrictLighting />
+        <ExplorerController enabled={explorationMode === "character"} onInteract={onInteract} />
       </group>
-      <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />
+      {explorationMode === "camera" && (
+        <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />
+      )}
     </>
   );
 }

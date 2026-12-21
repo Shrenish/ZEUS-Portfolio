@@ -108,6 +108,51 @@ function IslandTerrain() {
   );
 }
 
+
+function OceanWaves() {
+  const rings = [
+    useRef<THREE.Mesh>(null),
+    useRef<THREE.Mesh>(null),
+    useRef<THREE.Mesh>(null),
+  ];
+
+  useFrame(({ clock }) => {
+    const elapsed = clock.getElapsedTime();
+    rings.forEach((ring, index) => {
+      const mesh = ring.current;
+      if (!mesh) return;
+      const phase = (elapsed * 0.075 + index / rings.length) % 1;
+      const scale = 1 + phase * 0.22;
+      mesh.scale.setScalar(scale);
+      const material = mesh.material as THREE.MeshBasicMaterial;
+      material.opacity = (1 - phase) * 0.13;
+    });
+  });
+
+  return (
+    <group>
+      {[10.8, 12.0, 13.2].map((radius, index) => (
+        <mesh
+          key={radius}
+          ref={rings[index]}
+          position={[0, -1.245, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={1}
+        >
+          <ringGeometry args={[radius, radius + 0.12, 128]} />
+          <meshBasicMaterial
+            color="#55bfd4"
+            transparent
+            opacity={0.1}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Box({
   position,
   size,
@@ -780,6 +825,8 @@ function ExplorerController({
   const keys = useRef(new Set<string>());
   const yaw = useRef(0);
   const nearbyRef = useRef<DistrictId | null>(null);
+  const lookDrag = useRef({ active: false, x: 0 });
+  const walkPhase = useRef(0);
   const mobileMoveRef = useRef<"forward" | "backward" | "left" | "right" | null>(null);
   const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
   const onInteractRef = useRef(onInteract);
@@ -803,7 +850,9 @@ function ExplorerController({
 
     const canvas = gl.domElement;
     const previousTabIndex = canvas.tabIndex;
+    const previousTouchAction = canvas.style.touchAction;
     canvas.tabIndex = 0;
+    canvas.style.touchAction = "none";
     canvas.focus();
 
     const ignoredTarget = (target: EventTarget | null) => {
@@ -828,16 +877,48 @@ function ExplorerController({
       keys.current.delete(event.key.toLowerCase());
     };
 
-    const onBlur = () => keys.current.clear();
-    const focusCanvas = () => canvas.focus();
+    const onBlur = () => {
+      keys.current.clear();
+      lookDrag.current.active = false;
+      canvas.style.cursor = "grab";
+    };
+    const focusCanvas = (event: PointerEvent) => {
+      canvas.focus();
+      if (event.button !== 0) return;
+      lookDrag.current = { active: true, x: event.clientX };
+      canvas.style.cursor = "grabbing";
+      try { canvas.setPointerCapture(event.pointerId); } catch { /* optional */ }
+    };
+    const onLookMove = (event: PointerEvent) => {
+      if (!lookDrag.current.active) return;
+      const deltaX = event.clientX - lookDrag.current.x;
+      lookDrag.current.x = event.clientX;
+      yaw.current -= deltaX * 0.006;
+    };
+    const endLook = (event: PointerEvent) => {
+      lookDrag.current.active = false;
+      canvas.style.cursor = "grab";
+      try {
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      } catch { /* optional */ }
+    };
 
+    canvas.style.cursor = "grab";
     canvas.addEventListener("pointerdown", focusCanvas);
+    canvas.addEventListener("pointermove", onLookMove);
+    canvas.addEventListener("pointerup", endLook);
+    canvas.addEventListener("pointercancel", endLook);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
 
     return () => {
       canvas.removeEventListener("pointerdown", focusCanvas);
+      canvas.removeEventListener("pointermove", onLookMove);
+      canvas.removeEventListener("pointerup", endLook);
+      canvas.removeEventListener("pointercancel", endLook);
+      canvas.style.touchAction = previousTouchAction;
+      canvas.style.cursor = "";
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
@@ -878,6 +959,22 @@ function ExplorerController({
         avatar.current.position.x = nextX;
         avatar.current.position.z = nextZ;
       }
+    }
+
+    const moving = direction.lengthSq() > 0;
+    if (moving) walkPhase.current += delta * 11;
+    else walkPhase.current = THREE.MathUtils.damp(walkPhase.current, 0, 3.5, delta);
+
+    const visual = avatar.current.children[0];
+    if (visual) {
+      const bob = moving ? Math.sin(walkPhase.current) * 0.045 : 0;
+      visual.position.y = THREE.MathUtils.damp(visual.position.y, bob, moving ? 11 : 4, delta);
+      visual.rotation.z = THREE.MathUtils.damp(
+        visual.rotation.z,
+        moving ? Math.sin(walkPhase.current * 0.5) * 0.035 : 0,
+        5,
+        delta
+      );
     }
 
     avatar.current.rotation.y = yaw.current;
@@ -990,6 +1087,7 @@ function WorldContents({
         <planeGeometry args={[120, 120]} />
         <meshStandardMaterial color="#071a2b" metalness={0.36} roughness={0.38} />
       </mesh>
+      <OceanWaves />
 
       <group ref={world}>
         <IslandTerrain />

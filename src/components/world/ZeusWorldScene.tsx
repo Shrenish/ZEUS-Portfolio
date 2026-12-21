@@ -18,6 +18,7 @@ import { WorldModelSlot } from "@/components/world/WorldModelSlot";
 import { OceanSurface } from "@/components/world/scene/OceanSurface";
 import { CoastalTerrain } from "@/components/world/scene/CoastalTerrain";
 import { WorldLighting } from "@/components/world/scene/WorldLighting";
+import { ViaductNetwork } from "@/components/world/scene/ViaductNetwork";
 import { Tree } from "@/components/world/architecture/SharedProps";
 import {
   AchievementArchitecture,
@@ -1000,6 +1001,7 @@ function WorldContents({
       <group ref={world}>
         <OceanSurface />
         <CoastalTerrain />
+        <ViaductNetwork />
 
         {/* Interconnected roads & glowing cyan bridges */}
         <Road from={[0, 0.16, 0]} to={[-5.8, 0.16, 0.85]} bridge />

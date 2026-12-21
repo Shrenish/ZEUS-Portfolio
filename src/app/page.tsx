@@ -41,6 +41,7 @@ import {
 import { PUBLICATION } from "@/data/publications";
 import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
 import DioramaWorldView from "@/components/world/DioramaWorldView";
+import WorldMiniMap from "@/components/world/WorldMiniMap";
 
 const ZeusWorldScene = dynamic(() => import("@/components/world/ZeusWorldScene"), {
   ssr: false,
@@ -71,6 +72,7 @@ export default function ZeusWorldPage() {
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
   const [worldEngine, setWorldEngine] = useState<"3d" | "2d">("3d");
+  const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
   const [webglAvailable, setWebglAvailable] = useState(true);
   const [resetSignal, setResetSignal] = useState(0);
   const [showResumeModal, setShowResumeModal] = useState(false);
@@ -459,6 +461,7 @@ export default function ZeusWorldPage() {
               mobileJump={mobileJump}
               selectedProjectId={selectedProjectId}
               resetSignal={resetSignal}
+              quality={quality}
               onSelectDistrict={(id) => {
                 if (explorationMode === "character") setExplorationMode("camera");
                 selectDistrict(id);
@@ -625,6 +628,35 @@ export default function ZeusWorldPage() {
             <p className="mt-3 text-xs leading-relaxed text-[#9aabb9]">
               A 7-District Portfolio World of Innovation, Code &amp; Creativity
             </p>
+          </div>
+        )}
+
+        {/* INTERACTIVE ISLAND MINI-MAP */}
+        {!activeDistrict && (
+          <WorldMiniMap
+            activeDistrict={activeDistrict}
+            onSelectDistrict={selectDistrict}
+          />
+        )}
+
+        {/* GRAPHICS QUALITY TOGGLE (3D MODE) */}
+        {!activeDistrict && worldEngine === "3d" && (
+          <div className="hud-pill fixed right-4 top-[17.5rem] z-30 hidden items-center gap-0.5 rounded-md p-1 font-mono-hud text-[9px] sm:flex">
+            {(["low", "medium", "high"] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setQuality(level)}
+                aria-pressed={quality === level}
+                className={`rounded px-1.5 py-0.5 uppercase tracking-wider transition ${
+                  quality === level
+                    ? "bg-[#51ddf2]/20 text-[#51ddf2]"
+                    : "text-[#8fa6bd] hover:text-[#e9f0f5]"
+                }`}
+              >
+                {level === "medium" ? "MED" : level}
+              </button>
+            ))}
           </div>
         )}
 

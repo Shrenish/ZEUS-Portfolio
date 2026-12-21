@@ -29,6 +29,8 @@ interface ZeusWorldSceneProps {
   mobileJump: boolean;
   selectedProjectId: string;
   resetSignal?: number;
+  quality?: "low" | "medium" | "high";
+  onZoomChange?: (nextZoom: number) => void;
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: string) => void;
   onHoverDistrict: (id: DistrictId | null) => void;
@@ -2228,21 +2230,24 @@ class WebGLErrorBoundary extends Component<
 }
 
 export default function ZeusWorldScene(props: ZeusWorldSceneProps) {
-  const { onWebGLError } = props;
+  const { onWebGLError, quality = "medium" } = props;
+  const dpr: [number, number] =
+    quality === "low" ? [0.75, 1] : quality === "high" ? [1, 2] : [1, 1.5];
+  const enableShadows = quality !== "low";
 
   return (
     <div className="absolute inset-0 overflow-hidden">
       <WebGLErrorBoundary onError={onWebGLError}>
         <Canvas
-          shadows
-          dpr={[1, 1.5]}
+          shadows={enableShadows}
+          dpr={dpr}
           camera={{ position: [8, 22, 29], fov: 35, near: 0.1, far: 140 }}
-          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          gl={{ antialias: quality !== "low", alpha: false, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.outputColorSpace = THREE.SRGBColorSpace;
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.18;
-            gl.shadowMap.enabled = true;
+            gl.shadowMap.enabled = enableShadows;
             gl.shadowMap.type = THREE.PCFSoftShadowMap;
             gl.domElement.addEventListener("webglcontextlost", (event) => {
               event.preventDefault();

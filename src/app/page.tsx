@@ -462,6 +462,7 @@ export default function ZeusWorldPage() {
               selectedProjectId={selectedProjectId}
               resetSignal={resetSignal}
               quality={quality}
+              onZoomChange={setZoom}
               onSelectDistrict={(id) => {
                 if (explorationMode === "character") setExplorationMode("camera");
                 selectDistrict(id);

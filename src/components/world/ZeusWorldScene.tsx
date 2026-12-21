@@ -18,6 +18,19 @@ import { WorldModelSlot } from "@/components/world/WorldModelSlot";
 import { OceanSurface } from "@/components/world/scene/OceanSurface";
 import { CoastalTerrain } from "@/components/world/scene/CoastalTerrain";
 import { WorldLighting } from "@/components/world/scene/WorldLighting";
+import { Tree } from "@/components/world/architecture/SharedProps";
+import {
+  AchievementArchitecture,
+  AuraBuilding,
+  CalculatorBuilding,
+  CareerArchitecture,
+  ContactArchitecture,
+  ConvoxBuilding,
+  HQArchitecture,
+  ResearchArchitecture,
+  SpamBuilding,
+  WorkshopArchitecture,
+} from "@/components/world/architecture/DistrictStructures";
 
 type Vec3 = [number, number, number];
 
@@ -101,174 +114,6 @@ const DISTRICT_LABELS: Record<
 
 // makeIslandShape and createCompassTexture moved to OceanSurface / CoastalTerrain
 
-function Box({
-  position,
-  size,
-  color,
-  metalness = 0.22,
-  roughness = 0.48,
-  opacity = 1,
-  emissive,
-  emissiveIntensity = 0,
-  rotation,
-}: {
-  position: Vec3;
-  size: Vec3;
-  color: string;
-  metalness?: number;
-  roughness?: number;
-  opacity?: number;
-  emissive?: string;
-  emissiveIntensity?: number;
-  rotation?: Vec3;
-}) {
-  return (
-    <mesh position={position} rotation={rotation} castShadow receiveShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial
-        color={color}
-        metalness={metalness}
-        roughness={roughness}
-        transparent={opacity < 1}
-        opacity={opacity}
-        emissive={emissive ?? "#000000"}
-        emissiveIntensity={emissiveIntensity}
-      />
-    </mesh>
-  );
-}
-
-function StreetLamp({ position }: { position: Vec3 }) {
-  return (
-    <group position={position}>
-      <mesh position={[0, 0.26, 0]} castShadow>
-        <cylinderGeometry args={[0.025, 0.035, 0.52, 8]} />
-        <meshStandardMaterial color="#344552" metalness={0.7} roughness={0.35} />
-      </mesh>
-      <mesh position={[0, 0.54, 0]}>
-        <sphereGeometry args={[0.055, 10, 10]} />
-        <meshStandardMaterial
-          color="#fff1cf"
-          emissive="#e5a85f"
-          emissiveIntensity={1.6}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-
-
-function Tree({
-  position,
-  scale = 1,
-  variant = 0,
-}: {
-  position: Vec3;
-  scale?: number;
-  variant?: number;
-}) {
-  return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 0.34, 0]} castShadow>
-        <cylinderGeometry args={[0.065, 0.11, 0.68, 8]} />
-        <meshStandardMaterial color="#5a4534" roughness={1} />
-      </mesh>
-      {variant % 2 === 0 ? (
-        <>
-          <mesh position={[0, 0.85, 0]} castShadow>
-            <coneGeometry args={[0.52, 0.95, 10]} />
-            <meshStandardMaterial color="#254c3c" roughness={0.96} />
-          </mesh>
-          <mesh position={[0, 1.24, 0]} castShadow>
-            <coneGeometry args={[0.39, 0.78, 10]} />
-            <meshStandardMaterial color="#32634c" roughness={0.96} />
-          </mesh>
-          <mesh position={[0, 1.56, 0]} castShadow>
-            <coneGeometry args={[0.25, 0.56, 10]} />
-            <meshStandardMaterial color="#42795e" roughness={0.94} />
-          </mesh>
-        </>
-      ) : (
-        <>
-          <mesh position={[0, 1.05, 0]} castShadow>
-            <dodecahedronGeometry args={[0.48, 1]} />
-            <meshStandardMaterial color="#315c45" roughness={0.96} />
-          </mesh>
-          <mesh position={[0.24, 1.18, -0.1]} castShadow>
-            <dodecahedronGeometry args={[0.3, 1]} />
-            <meshStandardMaterial color="#46755a" roughness={0.95} />
-          </mesh>
-          <mesh position={[-0.2, 0.96, 0.18]} castShadow>
-            <dodecahedronGeometry args={[0.26, 1]} />
-            <meshStandardMaterial color="#3d6a50" roughness={0.95} />
-          </mesh>
-        </>
-      )}
-    </group>
-  );
-}
-
-function Sailboat({
-  position,
-  rotation = 0,
-  scale = 1,
-  phase = 0,
-}: {
-  position: Vec3;
-  rotation?: number;
-  scale?: number;
-  phase?: number;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!ref.current) return;
-    const t = clock.getElapsedTime() + phase;
-    ref.current.position.y = position[1] + Math.sin(t * 1.15) * 0.04;
-    ref.current.rotation.z = Math.sin(t * 0.9) * 0.045;
-  });
-
-  return (
-    <group
-      ref={ref}
-      position={position}
-      rotation={[0, rotation, 0]}
-      scale={scale}
-    >
-      {/* Hull */}
-      <mesh position={[0, 0.08, 0]} castShadow>
-        <boxGeometry args={[0.42, 0.14, 1.05]} />
-        <meshStandardMaterial color="#dde6ec" roughness={0.35} metalness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.17, -0.05]} castShadow>
-        <boxGeometry args={[0.32, 0.1, 0.56]} />
-        <meshStandardMaterial color="#274052" roughness={0.4} metalness={0.35} />
-      </mesh>
-      {/* Cabin light */}
-      <mesh position={[0, 0.18, 0.24]}>
-        <boxGeometry args={[0.24, 0.045, 0.03]} />
-        <meshStandardMaterial
-          color="#ffe6b5"
-          emissive="#e5a85f"
-          emissiveIntensity={0.9}
-        />
-      </mesh>
-      {/* Mast */}
-      <mesh position={[0, 0.56, 0.06]} castShadow>
-        <cylinderGeometry args={[0.015, 0.02, 0.85, 8]} />
-        <meshStandardMaterial color="#9fb0bd" metalness={0.7} roughness={0.3} />
-      </mesh>
-      {/* Sail */}
-      <mesh position={[0, 0.56, -0.14]} rotation={[0, Math.PI / 2, 0]} castShadow>
-        <coneGeometry args={[0.26, 0.72, 3]} />
-        <meshStandardMaterial color="#e8f1f6" roughness={0.72} />
-      </mesh>
-    </group>
-  );
-}
-
-// IslandTerrain, OceanTurntable, and DistrictLighting moved to src/components/world/scene/
-
 function Road({
   from,
   to,
@@ -299,7 +144,6 @@ function Road({
           roughness={0.88}
         />
       </mesh>
-      {/* Subtle lane center line */}
       <mesh position={[0, 0.046, 0]}>
         <boxGeometry args={[road.length * 0.92, 0.01, 0.028]} />
         <meshStandardMaterial color="#cfd8df" roughness={0.9} />
@@ -308,640 +152,22 @@ function Road({
         <>
           <mesh position={[0, 0.17, -0.3]}>
             <boxGeometry args={[road.length, 0.22, 0.07]} />
-            <meshStandardMaterial
-              color="#7a8d9a"
-              metalness={0.42}
-              roughness={0.42}
-            />
+            <meshStandardMaterial color="#7a8d9a" metalness={0.42} roughness={0.42} />
           </mesh>
           <mesh position={[0, 0.17, 0.3]}>
             <boxGeometry args={[road.length, 0.22, 0.07]} />
-            <meshStandardMaterial
-              color="#7a8d9a"
-              metalness={0.42}
-              roughness={0.42}
-            />
+            <meshStandardMaterial color="#7a8d9a" metalness={0.42} roughness={0.42} />
           </mesh>
-          {/* Glowing cyan bridge edge strips */}
           <mesh position={[0, 0.29, -0.3]}>
             <boxGeometry args={[road.length, 0.03, 0.05]} />
-            <meshStandardMaterial
-              color="#51ddf2"
-              emissive="#51ddf2"
-              emissiveIntensity={0.85}
-            />
+            <meshStandardMaterial color="#35d7ff" emissive="#35d7ff" emissiveIntensity={0.85} />
           </mesh>
           <mesh position={[0, 0.29, 0.3]}>
             <boxGeometry args={[road.length, 0.03, 0.05]} />
-            <meshStandardMaterial
-              color="#51ddf2"
-              emissive="#51ddf2"
-              emissiveIntensity={0.85}
-            />
+            <meshStandardMaterial color="#35d7ff" emissive="#35d7ff" emissiveIntensity={0.85} />
           </mesh>
         </>
       )}
-    </group>
-  );
-}
-
-/** 01 — ZEUS Central HQ matching the reference multi-tiered glass HQ with cyan pyramid skylight & fountain. */
-function HQArchitecture() {
-  return (
-    <group>
-      {/* Stepped stone plaza base */}
-      <Box position={[0, 0.18, 0]} size={[4.4, 0.24, 3.8]} color="#88939a" roughness={0.78} />
-      <Box position={[0, 0.32, 0]} size={[3.95, 0.14, 3.35]} color="#9aa4ab" roughness={0.7} />
-
-      {/* Lower main glass & limestone tier */}
-      <Box
-        position={[0, 0.88, -0.1]}
-        size={[3.2, 1.0, 2.55]}
-        color="#47667c"
-        metalness={0.55}
-        roughness={0.22}
-      />
-      {/* Warm amber lobby entrance */}
-      <Box
-        position={[0, 0.62, 1.19]}
-        size={[1.35, 0.44, 0.06]}
-        color="#ffe5b4"
-        emissive="#e5a85f"
-        emissiveIntensity={1.05}
-      />
-      {/* Violet-blue architectural side glass bands */}
-      <Box
-        position={[-1.08, 0.9, 1.19]}
-        size={[0.68, 0.52, 0.04]}
-        color="#9d99f5"
-        emissive="#7e7be8"
-        emissiveIntensity={0.68}
-      />
-      <Box
-        position={[1.08, 0.9, 1.19]}
-        size={[0.68, 0.52, 0.04]}
-        color="#9d99f5"
-        emissive="#7e7be8"
-        emissiveIntensity={0.68}
-      />
-      {/* Concrete corner columns */}
-      {[
-        [-1.56, 0.92, 1.14],
-        [1.56, 0.92, 1.14],
-        [-1.56, 0.92, -1.32],
-        [1.56, 0.92, -1.32],
-      ].map((pos, idx) => (
-        <Box
-          key={idx}
-          position={pos as Vec3}
-          size={[0.18, 1.08, 0.18]}
-          color="#cbd4da"
-          roughness={0.5}
-        />
-      ))}
-
-      {/* Cyan cornice trim around tier 1 */}
-      <Box
-        position={[0, 1.4, -0.1]}
-        size={[3.36, 0.06, 2.7]}
-        color="#51ddf2"
-        emissive="#51ddf2"
-        emissiveIntensity={0.55}
-      />
-
-      {/* Second stepped tier */}
-      <Box
-        position={[0, 1.76, -0.12]}
-        size={[2.45, 0.68, 1.96]}
-        color="#587b94"
-        metalness={0.58}
-        roughness={0.2}
-      />
-      {/* Front glass atrium glow */}
-      <Box
-        position={[0, 1.76, 0.87]}
-        size={[1.45, 0.44, 0.04]}
-        color="#85e9ff"
-        emissive="#51ddf2"
-        emissiveIntensity={0.65}
-      />
-      {/* Upper rim slab */}
-      <Box
-        position={[0, 2.14, -0.12]}
-        size={[2.65, 0.1, 2.15]}
-        color="#d1d9df"
-        metalness={0.35}
-        roughness={0.42}
-      />
-
-      {/* Signature Glowing Cyan Pyramid Skylight */}
-      <mesh position={[0, 2.52, -0.12]} rotation={[0, Math.PI / 4, 0]} castShadow>
-        <coneGeometry args={[1.05, 0.72, 4]} />
-        <meshPhysicalMaterial
-          color="#5ae3f7"
-          emissive="#25b7cf"
-          emissiveIntensity={0.75}
-          metalness={0.35}
-          roughness={0.14}
-          transmission={0.2}
-          transparent
-          opacity={0.9}
-        />
-      </mesh>
-      <mesh position={[0, 2.22, -0.12]}>
-        <boxGeometry args={[1.55, 0.08, 1.55]} />
-        <meshStandardMaterial color="#344a59" metalness={0.7} roughness={0.3} />
-      </mesh>
-
-      {/* Rooftop garden planters & trees */}
-      <Box position={[-1.08, 1.48, 0.62]} size={[0.52, 0.12, 0.5]} color="#3b6e52" />
-      <Box position={[1.08, 1.48, 0.62]} size={[0.52, 0.12, 0.5]} color="#3b6e52" />
-      <Tree position={[-1.08, 1.52, 0.62]} scale={0.32} variant={1} />
-      <Tree position={[1.08, 1.52, 0.62]} scale={0.3} variant={0} />
-
-      {/* Circular front fountain plaza */}
-      <mesh position={[0, 0.36, 1.62]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.58, 0.64, 0.14, 32]} />
-        <meshStandardMaterial color="#b4c0c7" roughness={0.45} metalness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.44, 1.62]}>
-        <cylinderGeometry args={[0.45, 0.45, 0.06, 32]} />
-        <meshStandardMaterial
-          color="#51ddf2"
-          emissive="#29b8cf"
-          emissiveIntensity={0.9}
-          roughness={0.15}
-        />
-      </mesh>
-      <mesh position={[0, 0.64, 1.62]}>
-        <coneGeometry args={[0.14, 0.36, 16]} />
-        <meshStandardMaterial
-          color="#c8f7ff"
-          emissive="#51ddf2"
-          emissiveIntensity={1.25}
-          transparent
-          opacity={0.85}
-        />
-      </mesh>
-
-      <StreetLamp position={[-1.55, 0.35, 1.58]} />
-      <StreetLamp position={[1.55, 0.35, 1.58]} />
-    </group>
-  );
-}
-
-/** 02A — CONVOX: Audio studio with dual satellite dishes & cyan waveform facade. */
-function ConvoxBuilding() {
-  return (
-    <group>
-      <Box position={[0, 0.42, 0]} size={[1.7, 0.78, 1.45]} color="#3a5568" metalness={0.48} roughness={0.3} />
-      <Box position={[0, 0.88, 0]} size={[1.5, 0.24, 1.26]} color="#b4c0c7" metalness={0.4} roughness={0.38} />
-      {/* Warm amber ground window */}
-      <Box
-        position={[0, 0.38, 0.74]}
-        size={[1.18, 0.26, 0.04]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.85}
-      />
-      {/* Cyan acoustic waveform accent bar */}
-      <Box
-        position={[0, 0.64, 0.74]}
-        size={[1.45, 0.06, 0.04]}
-        color="#51ddf2"
-        emissive="#51ddf2"
-        emissiveIntensity={0.95}
-      />
-      {/* Dual satellite dishes */}
-      <group position={[-0.42, 1.12, -0.25]} rotation={[0.32, 0.25, 0.32]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.3, 0.14, 0.14, 24]} />
-          <meshStandardMaterial color="#cfd9df" metalness={0.7} roughness={0.28} />
-        </mesh>
-        <mesh position={[0, 0.16, 0]}>
-          <sphereGeometry args={[0.045, 10, 10]} />
-          <meshStandardMaterial color="#51ddf2" emissive="#51ddf2" emissiveIntensity={1.1} />
-        </mesh>
-      </group>
-      <group position={[0.42, 1.1, -0.28]} rotation={[0.25, -0.2, -0.35]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.24, 0.12, 0.12, 24]} />
-          <meshStandardMaterial color="#cfd9df" metalness={0.7} roughness={0.28} />
-        </mesh>
-        <mesh position={[0, 0.14, 0]}>
-          <sphereGeometry args={[0.04, 10, 10]} />
-          <meshStandardMaterial color="#51ddf2" emissive="#51ddf2" emissiveIntensity={1.1} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-/** 02B — AURA: Curved glass wearable-technology lab with glowing cyan halo ring. */
-function AuraBuilding() {
-  return (
-    <group>
-      <mesh position={[0, 0.56, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.88, 1.0, 1.08, 48]} />
-        <meshStandardMaterial color="#4e7084" metalness={0.58} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 1.16, 0]} castShadow>
-        <cylinderGeometry args={[0.78, 0.88, 0.14, 48]} />
-        <meshStandardMaterial color="#c4cfd6" metalness={0.48} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, 0.72, 0]}>
-        <torusGeometry args={[0.93, 0.035, 10, 48]} />
-        <meshStandardMaterial
-          color="#51ddf2"
-          emissive="#51ddf2"
-          emissiveIntensity={0.85}
-        />
-      </mesh>
-      <mesh position={[0, 1.24, 0]}>
-        <torusGeometry args={[0.74, 0.045, 10, 48]} />
-        <meshStandardMaterial
-          color="#51ddf2"
-          emissive="#51ddf2"
-          emissiveIntensity={0.95}
-        />
-      </mesh>
-      <Box
-        position={[0, 0.42, 0.92]}
-        size={[0.86, 0.28, 0.04]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.85}
-      />
-    </group>
-  );
-}
-
-/** 02C — Spam Manager: Angular dark-metal cybersecurity tower with vertical fins. */
-function SpamBuilding() {
-  return (
-    <group>
-      <Box position={[0, 0.62, 0]} size={[1.48, 1.22, 1.24]} color="#2b3844" metalness={0.62} roughness={0.32} />
-      <Box position={[0, 1.28, 0]} size={[1.6, 0.14, 1.36]} color="#1d2b36" metalness={0.72} roughness={0.28} />
-      <Box
-        position={[0, 0.45, 0.64]}
-        size={[1.05, 0.28, 0.04]}
-        color="#e5b06e"
-        emissive="#c9853b"
-        emissiveIntensity={0.72}
-      />
-      {/* Vertical glowing security fins */}
-      {[-0.56, 0, 0.56].map((x) => (
-        <Box
-          key={x}
-          position={[x, 0.86, 0.64]}
-          size={[0.06, 0.68, 0.04]}
-          color="#51ddf2"
-          emissive="#51ddf2"
-          emissiveIntensity={0.9}
-        />
-      ))}
-    </group>
-  );
-}
-
-/** 02D — Scientific Calculator: Stone & metal math lab with geodesic glass dome. */
-function CalculatorBuilding() {
-  return (
-    <group>
-      <Box position={[0, 0.44, 0]} size={[1.46, 0.86, 1.32]} color="#6f808b" roughness={0.5} metalness={0.25} />
-      <Box
-        position={[0, 0.44, 0.67]}
-        size={[1.0, 0.26, 0.04]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.8}
-      />
-      <mesh position={[0, 0.96, 0]} castShadow>
-        <sphereGeometry args={[0.72, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial
-          color="#9cc6d6"
-          emissive="#256d80"
-          emissiveIntensity={0.28}
-          roughness={0.18}
-          metalness={0.45}
-          wireframe={false}
-          clearcoat={0.7}
-        />
-      </mesh>
-      <mesh position={[0, 0.96, 0]}>
-        <sphereGeometry args={[0.735, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshBasicMaterial color="#51ddf2" wireframe transparent opacity={0.42} />
-      </mesh>
-    </group>
-  );
-}
-
-/** 03 — Technology Workshop: Timber-and-glass solar pavilion with angled solar roof array. */
-function WorkshopArchitecture() {
-  return (
-    <group>
-      <Box position={[0, 0.2, 0]} size={[4.1, 0.24, 2.85]} color="#68747d" roughness={0.78} />
-      {/* Warm glowing interior visible behind glass walls */}
-      <Box
-        position={[0, 0.82, 0]}
-        size={[3.15, 0.95, 1.95]}
-        color="#f5c682"
-        emissive="#d69445"
-        emissiveIntensity={0.78}
-        opacity={0.78}
-      />
-      {/* Glass outer curtain shell */}
-      <Box
-        position={[0, 0.85, 0]}
-        size={[3.42, 1.05, 2.18]}
-        color="#5f869c"
-        metalness={0.6}
-        roughness={0.15}
-        opacity={0.48}
-      />
-      {/* Timber structural frame pillars */}
-      {[-1.68, -0.56, 0.56, 1.68].map((x) => (
-        <Box
-          key={x}
-          position={[x, 0.86, 1.1]}
-          size={[0.09, 1.12, 0.09]}
-          color="#a67c52"
-          roughness={0.7}
-        />
-      ))}
-      {/* Roof frame */}
-      <Box position={[0, 1.44, 0]} size={[3.72, 0.12, 2.48]} color="#283a47" metalness={0.65} roughness={0.3} />
-      {/* Angled solar panel array */}
-      {[-1.2, -0.4, 0.4, 1.2].map((x) => (
-        <group key={x} position={[x, 1.62, -0.15]} rotation={[0.3, 0, 0]}>
-          <Box position={[0, 0, 0]} size={[0.68, 0.05, 1.75]} color="#c4d1da" metalness={0.6} roughness={0.3} />
-          <Box
-            position={[0, 0.03, 0]}
-            size={[0.62, 0.03, 1.65]}
-            color="#1b4d73"
-            metalness={0.85}
-            roughness={0.14}
-            emissive="#1a5c8a"
-            emissiveIntensity={0.3}
-          />
-        </group>
-      ))}
-      <StreetLamp position={[-1.78, 0.3, 1.26]} />
-      <StreetLamp position={[1.78, 0.3, 1.26]} />
-    </group>
-  );
-}
-
-/** 04 — Career Avenue: Three distinct institutional low-rise buildings along a coastal boulevard. */
-function CareerArchitecture() {
-  const buildings = [
-    { x: -1.65, w: 1.28, h: 0.92, d: 1.16, color: "#5d7180", accent: "#51ddf2" },
-    { x: 0, w: 1.44, h: 1.16, d: 1.26, color: "#6c7f8a", accent: "#e5a85f" },
-    { x: 1.65, w: 1.38, h: 1.26, d: 1.24, color: "#536978", accent: "#8a88e8" },
-  ];
-
-  return (
-    <group>
-      <Box position={[0, 0.16, 0.25]} size={[5.15, 0.16, 2.35]} color="#4e5c66" roughness={0.86} />
-      {buildings.map((b) => (
-        <group key={b.x} position={[b.x, 0, 0]}>
-          <Box position={[0, b.h / 2 + 0.22, 0]} size={[b.w, b.h, b.d]} color={b.color} roughness={0.55} />
-          <Box position={[0, b.h + 0.28, 0]} size={[b.w + 0.12, 0.12, b.d + 0.12]} color="#263845" metalness={0.55} />
-          {/* Warm window bands */}
-          <Box
-            position={[0, 0.56, b.d / 2 + 0.02]}
-            size={[b.w * 0.78, 0.2, 0.03]}
-            color="#ffe3b0"
-            emissive="#e5a85f"
-            emissiveIntensity={0.85}
-          />
-          <Box
-            position={[0, 0.9, b.d / 2 + 0.02]}
-            size={[b.w * 0.78, 0.16, 0.03]}
-            color="#ffe3b0"
-            emissive="#e5a85f"
-            emissiveIntensity={0.65}
-          />
-          {/* Roof accent sign strip */}
-          <Box
-            position={[0, b.h + 0.36, b.d / 2 + 0.02]}
-            size={[b.w * 0.55, 0.08, 0.04]}
-            color={b.accent}
-            emissive={b.accent}
-            emissiveIntensity={0.75}
-          />
-        </group>
-      ))}
-      <StreetLamp position={[-2.2, 0.24, 1.18]} />
-      <StreetLamp position={[-0.75, 0.24, 1.18]} />
-      <StreetLamp position={[0.75, 0.24, 1.18]} />
-      <StreetLamp position={[2.2, 0.24, 1.18]} />
-    </group>
-  );
-}
-
-/** 05 — Achievement Hall: Neoclassical-modern museum with stone colonnade, pediment & glass atrium skylight. */
-function AchievementArchitecture() {
-  return (
-    <group>
-      {/* Grand stepped plinth */}
-      <Box position={[0, 0.18, 0]} size={[3.65, 0.24, 2.95]} color="#9d9689" roughness={0.75} />
-      <Box position={[0, 0.32, 0.05]} size={[3.3, 0.14, 2.65]} color="#b4ac9c" roughness={0.7} />
-
-      {/* Main museum hall */}
-      <Box position={[0, 0.92, -0.15]} size={[2.95, 1.1, 2.15]} color="#918e85" roughness={0.62} />
-      {/* Warm amber interior glow visible behind entrance */}
-      <Box
-        position={[0, 0.78, 0.94]}
-        size={[1.85, 0.65, 0.04]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.82}
-      />
-
-      {/* Six classical stone colonnade columns */}
-      {[-1.25, -0.75, -0.25, 0.25, 0.75, 1.25].map((x) => (
-        <mesh key={x} position={[x, 0.9, 1.15]} castShadow>
-          <cylinderGeometry args={[0.1, 0.12, 1.08, 18]} />
-          <meshStandardMaterial color="#d8cfbd" roughness={0.58} />
-        </mesh>
-      ))}
-
-      {/* Entablature & cornice */}
-      <Box position={[0, 1.5, 0.15]} size={[3.18, 0.18, 2.45]} color="#c9bfa9" roughness={0.6} />
-      {/* Pediment peak */}
-      <mesh position={[0, 1.76, 1.18]} rotation={[0, Math.PI / 4, 0]} castShadow>
-        <coneGeometry args={[1.15, 0.44, 4]} />
-        <meshStandardMaterial color="#cfc5b0" roughness={0.62} />
-      </mesh>
-      {/* Glowing blue-cyan glass atrium skylight */}
-      <Box
-        position={[0, 1.68, -0.25]}
-        size={[2.05, 0.24, 1.2]}
-        color="#6ad8ee"
-        emissive="#32a4bc"
-        emissiveIntensity={0.55}
-        metalness={0.5}
-        roughness={0.18}
-      />
-      {/* Cyan architectural rim accent */}
-      <Box
-        position={[0, 1.44, 1.29]}
-        size={[2.75, 0.04, 0.04]}
-        color="#51ddf2"
-        emissive="#51ddf2"
-        emissiveIntensity={0.75}
-      />
-      <StreetLamp position={[-1.48, 0.3, 1.38]} />
-      <StreetLamp position={[1.48, 0.3, 1.38]} />
-    </group>
-  );
-}
-
-/** 06 — Research Observatory: Cliffside dome with glowing cyan ring & vertical sky beacon. */
-function ResearchArchitecture() {
-  return (
-    <group position={[0, 0.72, 0]}>
-      {/* Circular terraced platform */}
-      <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.52, 1.72, 0.26, 48]} />
-        <meshStandardMaterial color="#586772" roughness={0.7} metalness={0.25} />
-      </mesh>
-      {/* Glowing cyan platform halo ring */}
-      <mesh position={[0, 0.26, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.38, 1.5, 64]} />
-        <meshBasicMaterial color="#51ddf2" transparent opacity={0.85} side={THREE.DoubleSide} />
-      </mesh>
-      {/* Cylindrical observatory base */}
-      <mesh position={[0, 0.62, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.05, 1.15, 0.76, 40]} />
-        <meshStandardMaterial color="#cfd8df" roughness={0.48} metalness={0.28} />
-      </mesh>
-      {/* Warm amber slit window */}
-      <Box
-        position={[0, 0.62, 1.08]}
-        size={[0.38, 0.3, 0.06]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.95}
-      />
-      {/* Astronomical hemisphere dome */}
-      <mesh position={[0, 1.02, 0]} castShadow>
-        <sphereGeometry args={[1.04, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial
-          color="#dce5ec"
-          roughness={0.26}
-          metalness={0.42}
-          clearcoat={0.65}
-        />
-      </mesh>
-      {/* Dome glowing cyan collar ring */}
-      <mesh position={[0, 1.03, 0]}>
-        <torusGeometry args={[1.05, 0.048, 10, 64]} />
-        <meshStandardMaterial
-          color="#51ddf2"
-          emissive="#51ddf2"
-          emissiveIntensity={0.95}
-        />
-      </mesh>
-      {/* Subtle vertical cyan sky beacon */}
-      <mesh position={[0, 3.6, 0]}>
-        <cylinderGeometry args={[0.04, 0.16, 4.4, 16, 1, true]} />
-        <meshBasicMaterial
-          color="#51ddf2"
-          transparent
-          opacity={0.2}
-          depthWrite={false}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-/** 07 — Contact Port: Harbour quay, piers, red-and-white lighthouse with rotating lantern beam, and sailboats. */
-function ContactArchitecture() {
-  const beamRef = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (beamRef.current) {
-      beamRef.current.rotation.y = clock.getElapsedTime() * 0.55;
-    }
-  });
-
-  return (
-    <group>
-      {/* Harbour stone quay */}
-      <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.85, 2.05, 0.3, 36]} />
-        <meshStandardMaterial color="#677780" roughness={0.82} />
-      </mesh>
-
-      {/* Harbour control office */}
-      <Box position={[-0.75, 0.58, -0.35]} size={[1.15, 0.56, 0.92]} color="#536b7c" roughness={0.5} />
-      <Box
-        position={[-0.75, 0.54, 0.12]}
-        size={[0.85, 0.22, 0.04]}
-        color="#ffe2ad"
-        emissive="#e5a85f"
-        emissiveIntensity={0.9}
-      />
-
-      {/* Signature Red-and-White Striped Lighthouse */}
-      <group position={[0.55, 0.3, -0.15]}>
-        <mesh position={[0, 0.22, 0]} castShadow>
-          <cylinderGeometry args={[0.48, 0.56, 0.44, 28]} />
-          <meshStandardMaterial color="#f0f2f4" roughness={0.58} />
-        </mesh>
-        <mesh position={[0, 0.58, 0]} castShadow>
-          <cylinderGeometry args={[0.43, 0.48, 0.3, 28]} />
-          <meshStandardMaterial color="#c9413b" roughness={0.58} />
-        </mesh>
-        <mesh position={[0, 0.88, 0]} castShadow>
-          <cylinderGeometry args={[0.38, 0.43, 0.32, 28]} />
-          <meshStandardMaterial color="#f0f2f4" roughness={0.58} />
-        </mesh>
-        <mesh position={[0, 1.18, 0]} castShadow>
-          <cylinderGeometry args={[0.34, 0.38, 0.28, 28]} />
-          <meshStandardMaterial color="#c9413b" roughness={0.58} />
-        </mesh>
-        {/* Lantern room */}
-        <mesh position={[0, 1.46, 0]}>
-          <cylinderGeometry args={[0.26, 0.3, 0.28, 24]} />
-          <meshStandardMaterial
-            color="#fff0c4"
-            emissive="#f5b864"
-            emissiveIntensity={1.6}
-          />
-        </mesh>
-        {/* Rotating warm lantern beam */}
-        <group ref={beamRef} position={[0, 1.46, 0]}>
-          <mesh position={[1.45, -0.08, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <coneGeometry args={[0.46, 2.8, 20, 1, true]} />
-            <meshBasicMaterial
-              color="#f5c982"
-              transparent
-              opacity={0.18}
-              depthWrite={false}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-        </group>
-        {/* Roof cone */}
-        <mesh position={[0, 1.72, 0]} castShadow>
-          <coneGeometry args={[0.4, 0.28, 24]} />
-          <meshStandardMaterial color="#b33631" roughness={0.48} />
-        </mesh>
-      </group>
-
-      {/* Wooden docking piers */}
-      <Box position={[-0.65, 0.22, 1.65]} size={[0.46, 0.1, 1.6]} color="#6f5841" roughness={0.9} />
-      <Box position={[0.45, 0.22, 1.7]} size={[0.46, 0.1, 1.55]} color="#6f5841" roughness={0.9} />
-      <StreetLamp position={[-0.65, 0.28, 2.25]} />
-      <StreetLamp position={[0.45, 0.28, 2.25]} />
-
-      {/* Gently bobbing sailboats in the harbour */}
-      <Sailboat position={[-1.4, -1.2, 2.3]} rotation={0.55} scale={0.95} phase={0.3} />
-      <Sailboat position={[1.55, -1.2, 2.1]} rotation={-0.35} scale={0.85} phase={2.1} />
     </group>
   );
 }
@@ -1198,11 +424,13 @@ function CameraRig({
   zoom,
   orbitFocus,
   resetSignal,
+  onZoomChange,
 }: {
   activeDistrict: DistrictId | null;
   zoom: number;
   orbitFocus: boolean;
   resetSignal?: number;
+  onZoomChange?: (nextZoom: number) => void;
 }) {
   const { camera, pointer, size, gl } = useThree();
   const desired = useRef(new THREE.Vector3(8, 22, 28));
@@ -1210,6 +438,16 @@ function CameraRig({
   const orbitAngle = useRef(0);
   const drag = useRef({ active: false, x: 0, y: 0 });
   const dragAngles = useRef({ azimuth: 0, polar: 0 });
+  const zoomRef = useRef(zoom);
+  const onZoomChangeRef = useRef(onZoomChange);
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
+    onZoomChangeRef.current = onZoomChange;
+  }, [onZoomChange]);
 
   useEffect(() => {
     dragAngles.current = { azimuth: 0, polar: 0 };
@@ -1257,6 +495,17 @@ function CameraRig({
       }
     };
     const onContextMenu = (event: Event) => event.preventDefault();
+    const onWheel = (event: WheelEvent) => {
+      if (!onZoomChangeRef.current) return;
+      event.preventDefault();
+      const delta = event.deltaY > 0 ? -0.12 : 0.12;
+      const next = THREE.MathUtils.clamp(
+        Number((zoomRef.current + delta).toFixed(2)),
+        0.65,
+        2.2
+      );
+      onZoomChangeRef.current(next);
+    };
 
     setCanvasStyle(canvas, { cursor: "grab" });
     canvas.addEventListener("pointerdown", onPointerDown);
@@ -1264,6 +513,7 @@ function CameraRig({
     canvas.addEventListener("pointerup", onPointerUp);
     canvas.addEventListener("pointercancel", onPointerUp);
     canvas.addEventListener("contextmenu", onContextMenu);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       setCanvasStyle(canvas, { cursor: "", touchAction: previousTouchAction });
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -1271,6 +521,7 @@ function CameraRig({
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("contextmenu", onContextMenu);
+      canvas.removeEventListener("wheel", onWheel);
     };
   }, [gl, size.width, size.height]);
 
@@ -1713,6 +964,7 @@ function WorldContents({
   mobileJump,
   selectedProjectId,
   resetSignal,
+  onZoomChange,
   onSelectDistrict,
   onSelectProject,
   onHoverDistrict,
@@ -1867,6 +1119,7 @@ function WorldContents({
           zoom={zoom}
           orbitFocus={orbitFocus}
           resetSignal={resetSignal}
+          onZoomChange={onZoomChange}
         />
       )}
     </>

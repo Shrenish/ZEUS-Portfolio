@@ -22,6 +22,7 @@ interface WorldSceneProps {
   autoRotate: boolean;
   orbitFocus: boolean;
   resetSignal: number;
+  quality?: "low" | "medium" | "high";
   explorationMode: "camera" | "character";
   mobileMove: MobileMoveDir;
   mobileJump: boolean;
@@ -58,6 +59,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
   autoRotate,
   orbitFocus,
   resetSignal,
+  quality = "medium",
   explorationMode,
   mobileMove,
   mobileJump,
@@ -70,16 +72,23 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
   onWebGLError,
 }) => {
   const { missingOrError } = useZeusGlbDiagnostics();
+  const dpr: [number, number] =
+    quality === "low" ? [0.75, 1] : quality === "high" ? [1, 2] : [1, 1.5];
+  const enableShadows = quality !== "low";
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#050b14]">
+    <div className="relative h-full w-full touch-none overflow-hidden bg-[#050b14]">
       <SceneErrorBoundary onError={onWebGLError}>
         <Canvas
-          shadows
-          dpr={[1, 2]}
+          shadows={enableShadows}
+          dpr={dpr}
           camera={{ position: [6, 13.5, 29], fov: 35, near: 0.1, far: 160 }}
           onPointerMissed={onBackgroundClick}
-          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          gl={{
+            antialias: quality !== "low",
+            alpha: false,
+            powerPreference: "high-performance",
+          }}
           onCreated={({ gl }) => {
             gl.outputColorSpace = THREE.SRGBColorSpace;
             gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,7 +107,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
           }
         >
           <SkyDome />
-          <WorldLighting />
+          <WorldLighting shadows={enableShadows} />
           <Suspense fallback={null}>
             <IslandTerrain />
             <WorldDistricts

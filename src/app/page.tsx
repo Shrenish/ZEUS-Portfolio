@@ -75,6 +75,7 @@ export default function ZeusWorldPage() {
   const [showMobileLegend, setShowMobileLegend] = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
+  const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
   const [explorationMode, setExplorationMode] = useState<"camera" | "character">("camera");
   const [nearbyDistrict, setNearbyDistrict] = useState<DistrictId | null>(null);
   const [mobileMove, setMobileMove] = useState<MobileMoveDir>(null);
@@ -201,6 +202,7 @@ export default function ZeusWorldPage() {
             autoRotate={autoRotate}
             orbitFocus={orbitFocus}
             resetSignal={resetSignal}
+            quality={quality}
             explorationMode={explorationMode}
             mobileMove={mobileMove}
             mobileJump={mobileJump}
@@ -279,6 +281,31 @@ export default function ZeusWorldPage() {
             {soundEnabled ? "AMBIENCE ON" : "SOUND OFF"}
           </span>
         </button>
+
+        {/* Graphics Quality Selector (LOW / MED / HIGH) */}
+        {!selectedDistrict && webglAvailable && (
+          <div
+            role="group"
+            aria-label="Graphics quality"
+            className="hud-pill fixed right-4 top-44 z-30 hidden items-center gap-0.5 rounded-md p-1 font-mono-hud text-[9px] sm:flex"
+          >
+            {(["low", "medium", "high"] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setQuality(level)}
+                aria-pressed={quality === level}
+                className={`rounded px-1.5 py-0.5 uppercase tracking-wider transition ${
+                  quality === level
+                    ? "bg-[#38e0ff]/20 text-[#38e0ff]"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {level === "medium" ? "MED" : level}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Explorer Proximity Indicator & Mobile Controls */}
         {explorationMode === "character" && !selectedDistrict && (

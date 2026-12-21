@@ -15,6 +15,9 @@ import {
 } from "react";
 import type { DistrictId } from "@/data/districts";
 import { WorldModelSlot } from "@/components/world/WorldModelSlot";
+import { OceanSurface } from "@/components/world/scene/OceanSurface";
+import { CoastalTerrain } from "@/components/world/scene/CoastalTerrain";
+import { WorldLighting } from "@/components/world/scene/WorldLighting";
 
 type Vec3 = [number, number, number];
 
@@ -96,102 +99,7 @@ const DISTRICT_LABELS: Record<
   },
 };
 
-function makeIslandShape() {
-  const points = [
-    [-10.4, -4.6],
-    [-9.3, -6.7],
-    [-6.3, -8.1],
-    [-2.5, -8.5],
-    [1.1, -8.25],
-    [4.8, -7.5],
-    [8.2, -5.85],
-    [10.2, -3.0],
-    [10.65, 0.45],
-    [9.45, 4.0],
-    [7.2, 6.45],
-    [4.15, 7.9],
-    [0.8, 8.45],
-    [-3.0, 7.9],
-    [-6.55, 6.4],
-    [-9.05, 3.85],
-    [-10.55, 0.45],
-  ];
-  const shape = new THREE.Shape();
-  shape.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i += 1) {
-    shape.lineTo(points[i][0], points[i][1]);
-  }
-  shape.closePath();
-  return shape;
-}
-
-/** Procedural compass turntable texture matching the 2D reference 360° degree ring. */
-function createCompassTexture() {
-  const size = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  const cx = size / 2;
-  const cy = size / 2;
-  ctx.clearRect(0, 0, size, size);
-
-  // Outer fine cyan ring
-  ctx.strokeStyle = "rgba(81, 221, 242, 0.52)";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 468, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Inner subtle ring
-  ctx.strokeStyle = "rgba(81, 221, 242, 0.2)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 444, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Degree tick marks
-  for (let deg = 0; deg < 360; deg += 5) {
-    const rad = (deg * Math.PI) / 180;
-    const isMajor = deg % 90 === 0;
-    const isMid = deg % 30 === 0;
-    const rInner = isMajor ? 430 : isMid ? 438 : 446;
-    const rOuter = 468;
-    ctx.strokeStyle = isMajor
-      ? "rgba(81, 221, 242, 0.9)"
-      : isMid
-      ? "rgba(81, 221, 242, 0.55)"
-      : "rgba(81, 221, 242, 0.26)";
-    ctx.lineWidth = isMajor ? 3.5 : isMid ? 2 : 1.2;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * rInner, cy + Math.sin(rad) * rInner);
-    ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
-    ctx.stroke();
-  }
-
-  // Cardinal degree labels
-  ctx.fillStyle = "rgba(233, 240, 245, 0.78)";
-  ctx.font = "600 22px monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const labels = [
-    { deg: -90, text: "0°" },
-    { deg: 0, text: "90°" },
-    { deg: 90, text: "180°" },
-    { deg: 180, text: "270°" },
-  ];
-  labels.forEach(({ deg, text }) => {
-    const rad = (deg * Math.PI) / 180;
-    ctx.fillText(text, cx + Math.cos(rad) * 492, cy + Math.sin(rad) * 492);
-  });
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-}
+// makeIslandShape and createCompassTexture moved to OceanSurface / CoastalTerrain
 
 function Box({
   position,
@@ -249,32 +157,7 @@ function StreetLamp({ position }: { position: Vec3 }) {
   );
 }
 
-function RockCluster({
-  position,
-  scale = 1,
-  rotation = 0,
-}: {
-  position: Vec3;
-  scale?: number;
-  rotation?: number;
-}) {
-  return (
-    <group position={position} scale={scale} rotation={[0, rotation, 0]}>
-      <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[0.42, 0]} />
-        <meshStandardMaterial color="#424d56" roughness={0.94} metalness={0.08} />
-      </mesh>
-      <mesh position={[0.32, 0.12, 0.18]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[0.26, 0]} />
-        <meshStandardMaterial color="#515c66" roughness={0.96} metalness={0.06} />
-      </mesh>
-      <mesh position={[-0.26, 0.14, -0.14]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[0.22, 0]} />
-        <meshStandardMaterial color="#37414a" roughness={0.95} metalness={0.08} />
-      </mesh>
-    </group>
-  );
-}
+
 
 function Tree({
   position,
@@ -384,189 +267,7 @@ function Sailboat({
   );
 }
 
-function IslandTerrain() {
-  const geometries = useMemo(() => {
-    const shape = makeIslandShape();
-    const rock = new THREE.ExtrudeGeometry(shape, {
-      depth: 1.4,
-      bevelEnabled: true,
-      bevelSegments: 5,
-      steps: 1,
-      bevelSize: 0.34,
-      bevelThickness: 0.28,
-      curveSegments: 10,
-    });
-    rock.rotateX(-Math.PI / 2);
-    // depth (1.4) + top bevel (0.28) = 1.68 -> top sits cleanly at y = +0.14
-    rock.translate(0, -1.54, 0);
-
-    const beachShape = makeIslandShape();
-    const beach = new THREE.ShapeGeometry(beachShape, 14);
-    beach.scale(0.985, 0.985, 1);
-    beach.rotateX(-Math.PI / 2);
-    beach.translate(0, 0.18, 0);
-
-    const grassShape = makeIslandShape();
-    const grass = new THREE.ShapeGeometry(grassShape, 14);
-    grass.scale(0.935, 0.935, 1);
-    grass.rotateX(-Math.PI / 2);
-    grass.translate(0, 0.22, 0);
-
-    return { rock, beach, grass };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      geometries.rock.dispose();
-      geometries.beach.dispose();
-      geometries.grass.dispose();
-    };
-  }, [geometries]);
-
-  return (
-    <group>
-      {/* Basalt coastal rock base */}
-      <mesh geometry={geometries.rock} castShadow receiveShadow>
-        <meshStandardMaterial color="#374550" roughness={0.93} metalness={0.08} />
-      </mesh>
-      {/* Sandy coves & shoreline */}
-      <mesh geometry={geometries.beach} receiveShadow>
-        <meshStandardMaterial color="#b39c78" roughness={0.95} />
-      </mesh>
-      {/* Lush dark-emerald terrain */}
-      <mesh geometry={geometries.grass} receiveShadow>
-        <meshStandardMaterial color="#325041" roughness={0.98} />
-      </mesh>
-      {/* Subtle central raised plateau */}
-      <mesh position={[0, 0.21, 0]} receiveShadow>
-        <cylinderGeometry args={[3.15, 3.55, 0.16, 48]} />
-        <meshStandardMaterial color="#3a5948" roughness={0.95} />
-      </mesh>
-      {/* Rocky cliff headland for Research Observatory */}
-      <mesh position={[4.85, 0.45, -4.65]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.95, 2.55, 0.9, 10]} />
-        <meshStandardMaterial color="#455059" roughness={0.95} metalness={0.08} />
-      </mesh>
-      {/* Coastal rocks around island edge */}
-      <RockCluster position={[-9.2, -0.35, -3.5]} scale={1.45} rotation={0.5} />
-      <RockCluster position={[-8.6, -0.45, 5.2]} scale={1.2} rotation={1.7} />
-      <RockCluster position={[-2.2, -0.5, 7.6]} scale={1.1} rotation={2.3} />
-      <RockCluster position={[7.4, -0.45, -5.8]} scale={1.35} rotation={0.9} />
-      <RockCluster position={[9.4, -0.4, 2.0]} scale={1.2} rotation={2.9} />
-      <RockCluster position={[3.2, -0.5, -7.4]} scale={1.15} rotation={1.2} />
-      {/* Coastal waterfalls cascading into the ocean */}
-      <mesh position={[-3.2, -0.5, 7.65]} rotation={[-0.12, 0, 0]}>
-        <boxGeometry args={[0.72, 1.38, 0.12]} />
-        <meshStandardMaterial
-          color="#8fe8ff"
-          emissive="#39b8d4"
-          emissiveIntensity={0.65}
-          transparent
-          opacity={0.78}
-        />
-      </mesh>
-      <mesh position={[5.95, -0.35, -3.55]} rotation={[0.12, 0.85, 0]}>
-        <boxGeometry args={[0.58, 1.28, 0.1]} />
-        <meshStandardMaterial
-          color="#8fe8ff"
-          emissive="#39b8d4"
-          emissiveIntensity={0.65}
-          transparent
-          opacity={0.76}
-        />
-      </mesh>
-      {/* Coastal shallow-water foam halo */}
-      <mesh position={[0, -1.19, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[9.95, 10.65, 96]} />
-        <meshStandardMaterial
-          color="#3a7c8c"
-          transparent
-          opacity={0.32}
-          roughness={0.5}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function OceanTurntable() {
-  const compassTexture = useMemo(() => createCompassTexture(), []);
-  const rings = [
-    useRef<THREE.Mesh>(null),
-    useRef<THREE.Mesh>(null),
-    useRef<THREE.Mesh>(null),
-  ];
-
-  useEffect(() => {
-    return () => {
-      compassTexture?.dispose();
-    };
-  }, [compassTexture]);
-
-  useFrame(({ clock }) => {
-    const elapsed = clock.getElapsedTime();
-    rings.forEach((ring, index) => {
-      const mesh = ring.current;
-      if (!mesh) return;
-      const phase = (elapsed * 0.065 + index / rings.length) % 1;
-      mesh.scale.setScalar(1 + phase * 0.16);
-      const material = mesh.material as THREE.MeshBasicMaterial;
-      material.opacity = (1 - phase) * 0.14;
-    });
-  });
-
-  return (
-    <group>
-      {/* Circular turntable pedestal rim */}
-      <mesh position={[0, -1.42, 0]} receiveShadow>
-        <cylinderGeometry args={[12.85, 13.15, 0.24, 96]} />
-        <meshStandardMaterial color="#0b1826" metalness={0.62} roughness={0.36} />
-      </mesh>
-      <mesh position={[0, -1.29, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[12.65, 12.86, 128]} />
-        <meshBasicMaterial
-          color="#51ddf2"
-          transparent
-          opacity={0.35}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-
-      {/* 360° compass degree ring matching the reference images */}
-      {compassTexture && (
-        <mesh position={[0, -1.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[28.5, 28.5]} />
-          <meshBasicMaterial
-            map={compassTexture}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      )}
-
-      {/* Animated shoreline ripple rings */}
-      {[10.75, 11.4, 12.0].map((radius, index) => (
-        <mesh
-          key={radius}
-          ref={rings[index]}
-          position={[0, -1.24, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          renderOrder={1}
-        >
-          <ringGeometry args={[radius, radius + 0.09, 128]} />
-          <meshBasicMaterial
-            color="#51ddf2"
-            transparent
-            opacity={0.12}
-            depthWrite={false}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
+// IslandTerrain, OceanTurntable, and DistrictLighting moved to src/components/world/scene/
 
 function Road({
   from,
@@ -1481,19 +1182,7 @@ function Vegetation() {
   );
 }
 
-function DistrictLighting() {
-  return (
-    <>
-      <pointLight position={[0, 3.2, 1.5]} color="#51ddf2" intensity={1.1} distance={6.5} />
-      <pointLight position={[0, 1.6, 1.8]} color="#e5a85f" intensity={0.85} distance={4.5} />
-      <pointLight position={[-5.8, 2.0, 0.85]} color="#51ddf2" intensity={0.65} distance={5.5} />
-      <pointLight position={[-3.9, 1.9, -4.65]} color="#e5a85f" intensity={0.95} distance={5.5} />
-      <pointLight position={[6.05, 2.1, 0.45]} color="#e5a85f" intensity={0.75} distance={5} />
-      <pointLight position={[4.85, 2.8, -4.65]} color="#51ddf2" intensity={1.15} distance={6.5} />
-      <pointLight position={[7.0, 2.0, 4.45]} color="#f5b864" intensity={0.95} distance={5.5} />
-    </>
-  );
-}
+
 
 function setCanvasStyle(
   canvas: HTMLCanvasElement,
@@ -2054,36 +1743,11 @@ function WorldContents({
 
   return (
     <>
-      <color attach="background" args={["#06111e"]} />
-      <fog attach="fog" args={["#06111e", 34, 68]} />
-      <ambientLight intensity={0.48} />
-      <hemisphereLight args={["#8ab8d4", "#132229", 0.9]} />
-      {/* Cool moonlight key light */}
-      <directionalLight
-        position={[-10, 20, 14]}
-        intensity={1.85}
-        color="#d8ecf8"
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
-        shadow-bias={-0.0002}
-      />
-      {/* Cyan rim backlight */}
-      <directionalLight position={[12, 11, -10]} intensity={0.7} color="#51ddf2" />
-
-      {/* Deep midnight-blue ocean plane */}
-      <mesh position={[0, -1.32, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[140, 140]} />
-        <meshStandardMaterial color="#071829" metalness={0.42} roughness={0.32} />
-      </mesh>
+      <WorldLighting />
 
       <group ref={world}>
-        <OceanTurntable />
-        <IslandTerrain />
+        <OceanSurface />
+        <CoastalTerrain />
 
         {/* Interconnected roads & glowing cyan bridges */}
         <Road from={[0, 0.16, 0]} to={[-5.8, 0.16, 0.85]} bridge />
@@ -2188,7 +1852,6 @@ function WorldContents({
         </DistrictZone>
 
         <Vegetation />
-        <DistrictLighting />
         <ExplorerController
           enabled={explorationMode === "character"}
           paused={Boolean(activeDistrict)}

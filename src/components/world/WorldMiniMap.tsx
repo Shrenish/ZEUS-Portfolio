@@ -91,9 +91,7 @@ export default function WorldMiniMap({
                 r={isActive ? "3.2" : "2.4"}
                 fill={isActive ? "#e5a85f" : "#51ddf2"}
               />
-              <title>
-                {d.code} — {d.label}
-              </title>
+              <title>{`${d.code} — ${d.label}`}</title>
             </g>
           );
         })}

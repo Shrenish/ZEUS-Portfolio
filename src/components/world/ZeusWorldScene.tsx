@@ -707,9 +707,11 @@ function ExplorerAvatar() {
 
 function ExplorerController({
   enabled,
+  paused,
   onInteract,
 }: {
   enabled: boolean;
+  paused: boolean;
   onInteract: (id: DistrictId) => void;
 }) {
   const avatar = useRef<THREE.Group>(null);
@@ -743,7 +745,7 @@ function ExplorerController({
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (ignoredTarget(event.target) || document.activeElement !== canvas) return;
+      if (paused || ignoredTarget(event.target) || document.activeElement !== canvas) return;
       const key = event.key.toLowerCase();
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key)) {
         event.preventDefault();
@@ -775,10 +777,10 @@ function ExplorerController({
       canvas.tabIndex = previousTabIndex;
       keys.current.clear();
     };
-  }, [enabled, gl]);
+  }, [enabled, paused, gl]);
 
   useFrame((_, delta) => {
-    if (!enabled || !avatar.current) return;
+    if (!enabled || paused || !avatar.current) return;
 
     const input = keys.current;
     if (input.has("a") || input.has("arrowleft")) yaw.current += TURN_SPEED * delta;
@@ -1021,7 +1023,7 @@ function WorldContents({
 
         <Vegetation />
         <DistrictLighting />
-        <ExplorerController enabled={explorationMode === "character"} onInteract={onInteract} />
+        <ExplorerController enabled={explorationMode === "character"} paused={Boolean(activeDistrict)} onInteract={onInteract} />
       </group>
       {explorationMode === "camera" && (
         <CameraRig activeDistrict={activeDistrict} zoom={zoom} orbitFocus={orbitFocus} />

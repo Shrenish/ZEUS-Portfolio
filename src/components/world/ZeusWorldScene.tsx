@@ -553,16 +553,16 @@ function ProjectArchitecture({
 }) {
   return (
     <group>
-      <ProjectBuilding id="convox" position={[-7.45, 0.16, 0.55]} selected={selectedProjectId === "convox"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
+      <ProjectBuilding id="convox" position={[-1.55, 0.16, -0.35]} selected={selectedProjectId === "convox"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
         <ConvoxBuilding />
       </ProjectBuilding>
-      <ProjectBuilding id="aura" position={[-5.55, 0.16, -0.45]} selected={selectedProjectId === "aura"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
+      <ProjectBuilding id="aura" position={[0.35, 0.16, -1.35]} selected={selectedProjectId === "aura"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
         <AuraBuilding />
       </ProjectBuilding>
-      <ProjectBuilding id="spam-manager" position={[-4.25, 0.16, 1.35]} selected={selectedProjectId === "spam-manager"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
+      <ProjectBuilding id="spam-manager" position={[1.65, 0.16, 0.45]} selected={selectedProjectId === "spam-manager"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
         <SpamBuilding />
       </ProjectBuilding>
-      <ProjectBuilding id="calculator" position={[-6.3, 0.16, 2.15]} selected={selectedProjectId === "calculator"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
+      <ProjectBuilding id="calculator" position={[-0.4, 0.16, 1.25]} selected={selectedProjectId === "calculator"} onSelect={onSelectProject} onHover={() => onHoverDistrict("projects")}>
         <CalculatorBuilding />
       </ProjectBuilding>
     </group>

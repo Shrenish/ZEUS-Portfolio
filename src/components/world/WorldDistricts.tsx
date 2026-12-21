@@ -1,22 +1,10 @@
 "use client";
 
-import { DistrictBuilding } from "@/components/world/DistrictBuilding";
-import {
-  AchievementArchitecture,
-  AuraBuilding,
-  CalculatorBuilding,
-  CareerArchitecture,
-  ContactArchitecture,
-  ConvoxBuilding,
-  HQArchitecture,
-  ResearchArchitecture,
-  SpamBuilding,
-  WorkshopArchitecture,
-} from "@/components/world/architecture/DistrictStructures";
-import { Tree } from "@/components/world/architecture/SharedProps";
-import { DistrictId, ProjectItem } from "@/types/zeus";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
+import { DISTRICTS } from "@/data/zeus-world";
+import { DistrictId, ProjectItem } from "@/types/zeus";
+import { ZeusGlbModel } from "@/components/world/ZeusGlbModel";
 
 interface WorldDistrictsProps {
   selectedDistrict: DistrictId | null;
@@ -27,144 +15,96 @@ interface WorldDistrictsProps {
   onHoverDistrict: (id: DistrictId | null) => void;
 }
 
-const TREES: Array<{ position: [number, number, number]; scale: number; variant: number }> = [
-  { position: [-9.0, 0.22, -2.0], scale: 0.8, variant: 0 },
-  { position: [-8.7, 0.22, 3.5], scale: 0.82, variant: 1 },
-  { position: [-7.2, 0.22, -5.4], scale: 0.72, variant: 0 },
-  { position: [-3.1, 0.22, -6.7], scale: 0.76, variant: 1 },
-  { position: [0.8, 0.22, -6.8], scale: 0.8, variant: 0 },
-  { position: [2.8, 0.22, -6.5], scale: 0.68, variant: 1 },
-  { position: [8.0, 0.22, -3.9], scale: 0.76, variant: 0 },
-  { position: [8.8, 0.22, 2.2], scale: 0.72, variant: 1 },
-  { position: [4.9, 0.22, 6.4], scale: 0.7, variant: 0 },
-  { position: [-4.4, 0.22, 5.9], scale: 0.74, variant: 1 },
-  { position: [-7.5, 0.22, 5.0], scale: 0.66, variant: 0 },
-  { position: [2.9, 0.22, 3.0], scale: 0.56, variant: 1 },
-  { position: [3.5, 0.22, -1.8], scale: 0.54, variant: 0 },
-  { position: [-2.7, 0.22, 2.8], scale: 0.52, variant: 1 },
-];
+const HOTSPOT_TO_PROJECT: Record<string, ProjectItem["id"]> = {
+  hotspot_convox: "convox",
+  hotspot_aura: "aura",
+  hotspot_spam_manager: "spam-manager",
+  hotspot_scientific_calculator: "scientific-calculator",
+};
 
+function resolveProjectFromEvent(
+  event: ThreeEvent<MouseEvent>
+): ProjectItem["id"] | null {
+  let curr: THREE.Object3D | null = event.object;
+  while (curr) {
+    const key = curr.name?.toLowerCase();
+    if (key && HOTSPOT_TO_PROJECT[key]) {
+      return HOTSPOT_TO_PROJECT[key];
+    }
+    curr = curr.parent;
+  }
+  return null;
+}
+
+/**
+ * Mounts all 7 Blender-exported district GLBs + props-amenities.glb at
+ * shared world origin [0, 0, 0] with zero duplicate offsets.
+ */
 export function WorldDistricts({
   selectedDistrict,
   hoveredDistrict,
-  selectedProjectId,
   onSelectDistrict,
   onSelectProject,
   onHoverDistrict,
 }: WorldDistrictsProps) {
   return (
     <group>
-      <DistrictBuilding
-        id="district-01"
-        position={[0, 0.2, 0]}
-        radius={2.75}
-        selected={selectedDistrict === "district-01"}
-        hovered={hoveredDistrict === "district-01"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <HQArchitecture />
-      </DistrictBuilding>
+      {DISTRICTS.map((district) => {
+        const isSelected = selectedDistrict === district.id;
+        const isHovered = hoveredDistrict === district.id;
 
-      <DistrictBuilding
-        id="district-02"
-        position={[-5.8, 0.2, 0.85]}
-        radius={2.95}
-        selected={selectedDistrict === "district-02"}
-        hovered={hoveredDistrict === "district-02"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        {(
-          [
-            { id: "convox", pos: [-1.55, 0.16, -0.35], node: <ConvoxBuilding /> },
-            { id: "aura", pos: [0.35, 0.16, -1.35], node: <AuraBuilding /> },
-            { id: "spam-manager", pos: [1.65, 0.16, 0.45], node: <SpamBuilding /> },
-            { id: "scientific-calculator", pos: [-0.4, 0.16, 1.25], node: <CalculatorBuilding /> },
-          ] as const
-        ).map((b) => (
-          <group
-            key={b.id}
-            position={b.pos as [number, number, number]}
-            onClick={(e: ThreeEvent<MouseEvent>) => {
-              e.stopPropagation();
-              onSelectProject(b.id);
-            }}
-          >
-            {b.node}
-            {selectedProjectId === b.id && selectedDistrict === "district-02" && (
-              <mesh position={[0, 0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.92, 1.08, 48]} />
-                <meshBasicMaterial color="#f5b95b" transparent opacity={0.85} side={THREE.DoubleSide} />
+        return (
+          <group key={district.id}>
+            <ZeusGlbModel
+              path={district.glbPath}
+              label={`${district.code} ${district.name}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (district.id === "district-02") {
+                  const proj = resolveProjectFromEvent(e);
+                  if (proj) {
+                    onSelectProject(proj);
+                    return;
+                  }
+                }
+                onSelectDistrict(district.id);
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                onHoverDistrict(district.id);
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                onHoverDistrict(null);
+              }}
+            />
+
+            {(isSelected || isHovered) && (
+              <mesh
+                position={[
+                  district.cameraTarget[0],
+                  0.28,
+                  district.cameraTarget[2],
+                ]}
+                rotation={[-Math.PI / 2, 0, 0]}
+              >
+                <ringGeometry args={[2.1, 2.55, 64]} />
+                <meshBasicMaterial
+                  color={isSelected ? "#38e0ff" : "#6ec7db"}
+                  transparent
+                  opacity={isSelected ? 0.9 : 0.45}
+                  side={THREE.DoubleSide}
+                />
               </mesh>
             )}
           </group>
-        ))}
-      </DistrictBuilding>
+        );
+      })}
 
-      <DistrictBuilding
-        id="district-03"
-        position={[-3.9, 0.2, -4.65]}
-        radius={2.6}
-        selected={selectedDistrict === "district-03"}
-        hovered={hoveredDistrict === "district-03"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <WorkshopArchitecture />
-      </DistrictBuilding>
-
-      <DistrictBuilding
-        id="district-04"
-        position={[1.3, 0.2, 4.65]}
-        radius={3.05}
-        selected={selectedDistrict === "district-04"}
-        hovered={hoveredDistrict === "district-04"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <CareerArchitecture />
-      </DistrictBuilding>
-
-      <DistrictBuilding
-        id="district-05"
-        position={[6.05, 0.2, 0.45]}
-        radius={2.55}
-        selected={selectedDistrict === "district-05"}
-        hovered={hoveredDistrict === "district-05"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <AchievementArchitecture />
-      </DistrictBuilding>
-
-      <DistrictBuilding
-        id="district-06"
-        position={[4.85, 0.2, -4.65]}
-        radius={2.2}
-        selected={selectedDistrict === "district-06"}
-        hovered={hoveredDistrict === "district-06"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <ResearchArchitecture />
-      </DistrictBuilding>
-
-      <DistrictBuilding
-        id="district-07"
-        position={[7.0, 0.2, 4.45]}
-        radius={2.4}
-        selected={selectedDistrict === "district-07"}
-        hovered={hoveredDistrict === "district-07"}
-        onSelect={onSelectDistrict}
-        onHover={onHoverDistrict}
-      >
-        <ContactArchitecture />
-      </DistrictBuilding>
-
-      {TREES.map((t, i) => (
-        <Tree key={i} {...t} />
-      ))}
+      <ZeusGlbModel
+        path="/models/zeus/props-amenities.glb"
+        label="props-amenities.glb"
+      />
     </group>
   );
 }

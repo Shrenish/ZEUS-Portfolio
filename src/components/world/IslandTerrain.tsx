@@ -1,19 +1,20 @@
 "use client";
 
 import { OceanSurface } from "@/components/world/scene/OceanSurface";
-import { CoastalTerrain } from "@/components/world/scene/CoastalTerrain";
-import { ViaductNetwork } from "@/components/world/scene/ViaductNetwork";
+import { ZeusGlbModel } from "@/components/world/ZeusGlbModel";
 
 /**
- * Renders the continuous island terrain, viaducts, and animated ocean shader.
- * Ready to mount `/models/zeus/island-base.glb` once exported.
+ * Renders the Blender-exported island-base.glb at shared world origin [0, 0, 0]
+ * surrounded by the separate animated GLSL OceanSurface.
  */
 export function IslandTerrain() {
   return (
     <group>
       <OceanSurface />
-      <CoastalTerrain />
-      <ViaductNetwork />
+      <ZeusGlbModel
+        path="/models/zeus/island-base.glb"
+        label="island-base.glb"
+      />
     </group>
   );
 }

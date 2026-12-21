@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import {
   Component,
@@ -194,6 +193,51 @@ function SelectionRing({
   );
 }
 
+function createDistrictBadgeTexture(
+  code: string,
+  title: string,
+  subtitle: string,
+  expanded: boolean
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Pill background
+  ctx.fillStyle = expanded ? "rgba(8, 22, 38, 0.94)" : "rgba(6, 18, 32, 0.86)";
+  ctx.strokeStyle = expanded ? "#35d7ff" : "rgba(104, 174, 205, 0.55)";
+  ctx.lineWidth = expanded ? 3 : 2;
+  ctx.beginPath();
+  ctx.roundRect(16, 12, 480, expanded ? 82 : 62, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Code + Title
+  ctx.font = "700 22px monospace";
+  ctx.fillStyle = "#35d7ff";
+  ctx.textBaseline = "middle";
+  ctx.fillText(code, 34, 43);
+
+  ctx.font = "600 22px sans-serif";
+  ctx.fillStyle = "#e6edf5";
+  ctx.fillText(title, 76, 43);
+
+  if (expanded) {
+    ctx.font = "400 17px sans-serif";
+    ctx.fillStyle = "#9aabb9";
+    ctx.fillText(subtitle, 34, 74);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function DistrictLabel({
   id,
   active,
@@ -207,46 +251,36 @@ function DistrictLabel({
 }) {
   const label = DISTRICT_LABELS[id];
   const expanded = active || hovered;
+
+  const texture = useMemo(
+    () => createDistrictBadgeTexture(label.code, label.title, label.subtitle, expanded),
+    [label.code, label.title, label.subtitle, expanded]
+  );
+
+  useEffect(() => {
+    return () => {
+      texture?.dispose();
+    };
+  }, [texture]);
+
+  if (!texture) return null;
+
   return (
-    <Html
-      position={[0, label.height, 0]}
-      center
-      distanceFactor={22}
-      zIndexRange={[80, 0]}
-    >
-      <button
-        type="button"
+    <group position={[0, label.height, 0]}>
+      <sprite
+        scale={[3.4, 0.85, 1]}
         onClick={(event) => {
           event.stopPropagation();
           onSelect(id);
         }}
-        className="group pointer-events-auto flex flex-col items-center focus:outline-none"
       >
-        <div
-          className={`min-w-max rounded border px-2 py-1 text-left backdrop-blur-md transition-all duration-300 ${
-            expanded
-              ? "border-[#35d7ff] bg-[#081626]/95 shadow-[0_0_20px_rgba(53,215,255,0.28)]"
-              : "border-[rgba(104,174,205,0.38)] bg-[#061220]/82 hover:border-[#35d7ff]"
-          }`}
-        >
-          <span className="flex items-center gap-1.5 whitespace-nowrap font-mono-hud text-[9px] font-semibold tracking-[0.08em] text-[#e6edf5]">
-            <span className="text-[#35d7ff]">{label.code}</span>
-            <span>{label.title}</span>
-          </span>
-          {expanded && (
-            <span className="mt-0.5 block whitespace-nowrap text-[8px] text-[#9aabb9]">
-              {label.subtitle}
-            </span>
-          )}
-        </div>
-        <span className="h-2.5 w-px bg-[#35d7ff]/65" />
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            active ? "bg-[#f3b76a]" : "bg-[#35d7ff]"
-          }`}
-        />
-      </button>
-    </Html>
+        <spriteMaterial map={texture} transparent depthTest={false} />
+      </sprite>
+      <mesh position={[0, -0.52, 0]}>
+        <cylinderGeometry args={[0.014, 0.014, 0.6, 6]} />
+        <meshBasicMaterial color="#35d7ff" transparent opacity={0.65} />
+      </mesh>
+    </group>
   );
 }
 
@@ -938,19 +972,10 @@ function ExplorerController({
     <group ref={avatar} position={PLAYER_SPAWN} visible={enabled}>
       <ExplorerAvatar />
       {enabled && nearbyDistrict && (
-        <Html position={[0, 2.55, 0]} center distanceFactor={13} zIndexRange={[90, 0]}>
-          <div className="pointer-events-none whitespace-nowrap rounded-md border border-[#51ddf2]/55 bg-[#081725]/95 px-3 py-2 text-center shadow-[0_0_26px_rgba(81,221,242,0.18)] backdrop-blur-xl">
-            <span className="block font-mono-hud text-[9px] tracking-[0.17em] text-[#51ddf2]">
-              NEARBY DISTRICT
-            </span>
-            <span className="mt-0.5 block text-[11px] font-semibold text-[#edf5f7]">
-              {DISTRICT_LABELS[nearbyDistrict].title}
-            </span>
-            <span className="mt-1 block font-mono-hud text-[9px] tracking-[0.12em] text-[#e5a85f]">
-              PRESS E TO INTERACT
-            </span>
-          </div>
-        </Html>
+        <mesh position={[0, 2.35, 0]}>
+          <sphereGeometry args={[0.14, 12, 12]} />
+          <meshBasicMaterial color="#35d7ff" />
+        </mesh>
       )}
     </group>
   );

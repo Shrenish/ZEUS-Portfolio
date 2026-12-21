@@ -613,6 +613,21 @@ export default function ZeusWorldPage() {
           </div>
         )}
 
+        {/* HERO EDITORIAL HEADLINE (MATCHING VISION REFERENCE) */}
+        {!activeDistrict && (
+          <div className="pointer-events-none fixed left-6 top-36 z-20 hidden max-w-xs border-l-2 border-[#51ddf2]/55 pl-4 md:block">
+            <h1 className="text-3xl font-light leading-[1.12] tracking-tight text-[#e9f0f5] lg:text-4xl">
+              Explore My
+              <span className="mt-0.5 block font-normal">
+                Digital <span className="text-[#e5a85f]">Universe</span>
+              </span>
+            </h1>
+            <p className="mt-3 text-xs leading-relaxed text-[#9aabb9]">
+              A 7-District Portfolio World of Innovation, Code &amp; Creativity
+            </p>
+          </div>
+        )}
+
         {/* BACK TO WORLD VIEW */}
         {activeDistrict && (
           <button
@@ -1297,6 +1312,31 @@ export default function ZeusWorldPage() {
           {"//"} MINIATURE WORLD PORTFOLIO
         </p>
       </button>
+
+      {/* BOTTOM-CENTER 7-DISTRICT QUICK-JUMP STRIP */}
+      {!activeDistrict && (
+        <nav
+          aria-label="District quick navigation"
+          className="hud-pill fixed bottom-4 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1.5 rounded-lg px-2.5 py-1.5 xl:flex"
+        >
+          {DISTRICTS.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => selectDistrict(d.id)}
+              title={`${d.code} ${d.label} — ${d.subtitle}`}
+              className="group relative overflow-hidden rounded border border-[rgba(104,174,205,0.28)] bg-[#0b1826] px-2.5 py-1.5 text-left transition hover:border-[#51ddf2]"
+            >
+              <span className="block font-mono-hud text-[9px] text-[#51ddf2]">
+                {d.code}
+              </span>
+              <span className="block whitespace-nowrap text-[9px] font-medium text-[#e9f0f5] group-hover:text-[#51ddf2]">
+                {d.label.split(" ")[0]}
+              </span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       {/* 4.2 PERSISTENT BOTTOM CAMERA CONTROLS */}
       <div className="hud-pill fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-md px-2 py-1.5 font-mono-hud text-[10px]">

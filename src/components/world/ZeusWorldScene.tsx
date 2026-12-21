@@ -395,13 +395,14 @@ function IslandTerrain() {
       curveSegments: 10,
     });
     rock.rotateX(-Math.PI / 2);
-    rock.translate(0, -1.12, 0);
+    // depth (1.4) + top bevel (0.28) = 1.68 -> top sits cleanly at y = +0.14
+    rock.translate(0, -1.54, 0);
 
     const beachShape = makeIslandShape();
     const beach = new THREE.ShapeGeometry(beachShape, 14);
     beach.scale(0.985, 0.985, 1);
     beach.rotateX(-Math.PI / 2);
-    beach.translate(0, 0.19, 0);
+    beach.translate(0, 0.18, 0);
 
     const grassShape = makeIslandShape();
     const grass = new THREE.ShapeGeometry(grassShape, 14);
@@ -451,6 +452,27 @@ function IslandTerrain() {
       <RockCluster position={[7.4, -0.45, -5.8]} scale={1.35} rotation={0.9} />
       <RockCluster position={[9.4, -0.4, 2.0]} scale={1.2} rotation={2.9} />
       <RockCluster position={[3.2, -0.5, -7.4]} scale={1.15} rotation={1.2} />
+      {/* Coastal waterfalls cascading into the ocean */}
+      <mesh position={[-3.2, -0.5, 7.65]} rotation={[-0.12, 0, 0]}>
+        <boxGeometry args={[0.72, 1.38, 0.12]} />
+        <meshStandardMaterial
+          color="#8fe8ff"
+          emissive="#39b8d4"
+          emissiveIntensity={0.65}
+          transparent
+          opacity={0.78}
+        />
+      </mesh>
+      <mesh position={[5.95, -0.35, -3.55]} rotation={[0.12, 0.85, 0]}>
+        <boxGeometry args={[0.58, 1.28, 0.1]} />
+        <meshStandardMaterial
+          color="#8fe8ff"
+          emissive="#39b8d4"
+          emissiveIntensity={0.65}
+          transparent
+          opacity={0.76}
+        />
+      </mesh>
       {/* Coastal shallow-water foam halo */}
       <mesh position={[0, -1.19, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[9.95, 10.65, 96]} />

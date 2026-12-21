@@ -45,7 +45,7 @@ export default function DioramaWorldView({
       }}
     >
       <div
-        className={`absolute left-1/2 top-1/2 h-[106vh] w-[110vw] min-w-[1160px] transition-transform duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`absolute left-1/2 top-1/2 h-full w-full min-w-[1160px] transition-transform duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           !activeDistrict && autoRotate ? "auto-orbit" : ""
         }`}
         style={{
@@ -57,10 +57,11 @@ export default function DioramaWorldView({
           alt="ZEUS architectural miniature island with seven interconnected districts"
           fill
           priority
-          className="select-none object-cover"
+          sizes="100vw"
+          className="z-0 select-none object-cover"
         />
 
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,rgba(7,19,33,0.68)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_42%,rgba(7,19,33,0.58)_100%)]" />
 
         {DISTRICTS.map((district) => {
           const isActive = activeDistrict === district.id;

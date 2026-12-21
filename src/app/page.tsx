@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,10 @@ import {
   Github,
   Linkedin,
   Mail,
+  MousePointer2,
+  PersonStanding,
+  Volume2,
+  VolumeX,
   Minus,
   Plus,
   RefreshCw,
@@ -33,6 +37,7 @@ import {
   NAMED_CERTIFICATIONS,
 } from "@/data/achievements";
 import { PUBLICATION } from "@/data/publications";
+import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
 
 const ZeusWorldScene = dynamic(() => import("@/components/world/ZeusWorldScene"), {
   ssr: false,
@@ -62,6 +67,10 @@ export default function ZeusWorldPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+  const [explorationMode, setExplorationMode] = useState<"camera" | "character">("camera");
+  const [mobileMove, setMobileMove] = useState<"forward" | "backward" | "left" | "right" | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundCleanupRef = useRef<(() => void) | null>(null);
   const [contactForm, setContactForm] = useState({
     name: "",
     email: "",
@@ -100,7 +109,44 @@ export default function ZeusWorldPage() {
     setActiveDistrict(null);
     setOrbitFocus(false);
     setZoom(1);
+    setMobileMove(null);
   }
+
+  function changeExplorationMode(mode: "camera" | "character") {
+    setActiveDistrict(null);
+    setOrbitFocus(false);
+    setShowLegend(false);
+    setMobileMove(null);
+    setZoom(1);
+    setAutoRotate(mode === "camera");
+    setExplorationMode(mode);
+  }
+
+  function interactFromExplorer(id: DistrictId) {
+    setExplorationMode("camera");
+    selectDistrict(id);
+  }
+
+  function toggleAmbientSound() {
+    if (soundEnabled) {
+      soundCleanupRef.current?.();
+      soundCleanupRef.current = null;
+      setSoundEnabled(false);
+      return;
+    }
+    const stop = createAmbientSoundscape();
+    if (stop) {
+      soundCleanupRef.current = stop;
+      setSoundEnabled(true);
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      soundCleanupRef.current?.();
+      soundCleanupRef.current = null;
+    };
+  }, []);
 
   function toggleOrbitFocus() {
     if (!currentDistrict) return;
@@ -274,15 +320,94 @@ export default function ZeusWorldPage() {
             zoom={zoom}
             autoRotate={autoRotate}
             orbitFocus={orbitFocus}
+            explorationMode={explorationMode}
+            mobileMove={mobileMove}
             selectedProjectId={selectedProjectId}
-            onSelectDistrict={selectDistrict}
+            onSelectDistrict={(id) => {
+              if (explorationMode === "character") setExplorationMode("camera");
+              selectDistrict(id);
+            }}
             onSelectProject={(id) => {
               setSelectedProjectId(id);
+              setExplorationMode("camera");
               selectDistrict("projects");
             }}
             onHoverDistrict={setHoveredDistrict}
+            onInteract={interactFromExplorer}
           />
         </div>
+
+        {/* CAMERA / CHARACTER EXPLORATION MODE */}
+        <div className="hud-pill fixed left-4 top-20 z-30 flex items-center gap-1 rounded-lg p-1.5">
+          <button
+            type="button"
+            onClick={() => changeExplorationMode("camera")}
+            aria-pressed={explorationMode === "camera"}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "camera" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
+          >
+            <MousePointer2 className="h-3.5 w-3.5" />
+            CAMERA
+          </button>
+          <button
+            type="button"
+            onClick={() => changeExplorationMode("character")}
+            aria-pressed={explorationMode === "character"}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono-hud text-[10px] tracking-wider transition ${explorationMode === "character" ? "bg-[#51ddf2]/15 text-[#51ddf2]" : "text-[#9aabb9] hover:text-[#e9f0f5]"}`}
+          >
+            <PersonStanding className="h-3.5 w-3.5" />
+            EXPLORE
+          </button>
+        </div>
+
+        {/* OPT-IN AMBIENT OCEAN AND WIND */}
+        <button
+          type="button"
+          onClick={toggleAmbientSound}
+          aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? "Mute ambient ocean sound" : "Enable ambient ocean sound"}
+          title={soundEnabled ? "Mute ambient sound" : "Enable ambient sound"}
+          className="hud-pill fixed right-4 top-20 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-2 font-mono-hud text-[10px] tracking-wider text-[#9aabb9] transition hover:border-[#51ddf2] hover:text-[#51ddf2]"
+        >
+          {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#51ddf2]" /> : <VolumeX className="h-3.5 w-3.5" />}
+          <span className="hidden sm:inline">{soundEnabled ? "AMBIENCE ON" : "SOUND OFF"}</span>
+        </button>
+
+        {explorationMode === "character" && (
+          <>
+            <div className="hud-pill fixed bottom-24 left-4 z-40 hidden rounded-lg px-3 py-2 font-mono-hud text-[10px] tracking-wider text-[#9aabb9] md:block">
+              <span className="text-[#51ddf2]">W A S D</span> MOVE
+              <span className="mx-2 text-white/20">/</span>
+              <span className="text-[#51ddf2]">SHIFT</span> SPRINT
+              <span className="mx-2 text-white/20">/</span>
+              <span className="text-[#51ddf2]">E</span> INTERACT
+            </div>
+
+            <div className="fixed bottom-24 left-4 z-40 grid grid-cols-3 gap-1.5 md:hidden" aria-label="Touch movement controls">
+              <span />
+              <button type="button" aria-label="Move forward" className="hud-pill touch-none rounded-lg p-3 text-[#e9f0f5] active:border-[#51ddf2] active:text-[#51ddf2]"
+                onPointerDown={(event) => { event.preventDefault(); setMobileMove("forward"); }}
+                onPointerUp={() => setMobileMove(null)} onPointerCancel={() => setMobileMove(null)} onPointerLeave={() => setMobileMove(null)}>
+                ↑
+              </button>
+              <span />
+              <button type="button" aria-label="Turn left" className="hud-pill touch-none rounded-lg p-3 text-[#e9f0f5] active:border-[#51ddf2] active:text-[#51ddf2]"
+                onPointerDown={(event) => { event.preventDefault(); setMobileMove("left"); }}
+                onPointerUp={() => setMobileMove(null)} onPointerCancel={() => setMobileMove(null)} onPointerLeave={() => setMobileMove(null)}>
+                ←
+              </button>
+              <button type="button" aria-label="Move backward" className="hud-pill touch-none rounded-lg p-3 text-[#e9f0f5] active:border-[#51ddf2] active:text-[#51ddf2]"
+                onPointerDown={(event) => { event.preventDefault(); setMobileMove("backward"); }}
+                onPointerUp={() => setMobileMove(null)} onPointerCancel={() => setMobileMove(null)} onPointerLeave={() => setMobileMove(null)}>
+                ↓
+              </button>
+              <button type="button" aria-label="Turn right" className="hud-pill touch-none rounded-lg p-3 text-[#e9f0f5] active:border-[#51ddf2] active:text-[#51ddf2]"
+                onPointerDown={(event) => { event.preventDefault(); setMobileMove("right"); }}
+                onPointerUp={() => setMobileMove(null)} onPointerCancel={() => setMobileMove(null)} onPointerLeave={() => setMobileMove(null)}>
+                →
+              </button>
+            </div>
+          </>
+        )}
 
         {/* HOVER STATUS CHIP (District 02 contextual preview) */}
         {hoveredDistrict && !activeDistrict && (
@@ -994,7 +1119,7 @@ export default function ZeusWorldPage() {
           <span className="hidden sm:inline">RESET VIEW</span>
         </button>
 
-        {currentDistrict && (
+        {currentDistrict && explorationMode === "camera" && (
           <button
             onClick={toggleOrbitFocus}
             className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
@@ -1008,6 +1133,7 @@ export default function ZeusWorldPage() {
           </button>
         )}
 
+        {explorationMode === "camera" && (
         <button
           onClick={() => setAutoRotate((v) => !v)}
           className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
@@ -1019,6 +1145,7 @@ export default function ZeusWorldPage() {
           <RefreshCw className="h-3 w-3" />
           <span className="hidden sm:inline">AUTO-ROTATION</span>
         </button>
+        )}
       </div>
     </div>
   );

@@ -1,7 +1,15 @@
-export interface Project {
+export interface ProjectCaseStudy {
+  index: string;
   title: string;
+  subtitle: string;
   description: string;
-  tags: string[];
+  year: string;
+  role: string;
+  status: string;
+  stack: string[];
+  metrics: { label: string; value: string }[];
+  image: string;
+  imageAlt: string;
   githubUrl: string;
   liveUrl?: string;
 }
@@ -14,60 +22,102 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
-export interface SkillGroup {
+export interface DisciplineGroup {
+  number: string;
   category: string;
+  description: string;
   items: string[];
 }
 
 export const PROFILE = {
   name: "Shrenish",
   brand: "ZEUS",
-  role: "Full-Stack Developer & Creator",
+  eyebrow: "Software Engineering Portfolio · 2026",
+  role: "Full-Stack Developer & Digital Craftsman",
   tagline:
-    "Building fast, reliable, and thoughtfully crafted web applications with modern tools.",
+    "Engineering resilient web platforms, thoughtful interfaces, and minimalist software systems built to endure.",
   about:
-    "I'm a developer focused on clean architecture, responsive interfaces, and turning ideas into production-ready software. I enjoy working across the stack—from crafting crisp React UIs to designing resilient APIs and developer workflows.",
+    "I approach software engineering with the discipline of architecture: clear structure, quiet aesthetics, and reliable execution beneath the surface. From performant React frontends to dependable backend APIs, every detail is considered.",
   location: "India",
   email: "hello@example.com",
   github: "https://github.com/Shrenish",
   linkedin: "https://linkedin.com",
 };
 
-export const SKILLS: SkillGroup[] = [
+export const DISCIPLINES: DisciplineGroup[] = [
   {
-    category: "Frontend",
-    items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "HTML/CSS"],
+    number: "01",
+    category: "Frontend Architecture",
+    description: "Editorial interfaces, accessible design systems, and crisp motion.",
+    items: ["Next.js", "React 19", "TypeScript", "Tailwind CSS"],
   },
   {
-    category: "Backend",
+    number: "02",
+    category: "Backend & Data",
+    description: "Dependable APIs, relational modeling, and cloud-ready services.",
     items: ["Node.js", "REST APIs", "PostgreSQL", "Firebase", "Python"],
   },
   {
-    category: "Tools & Workflow",
-    items: ["Git & GitHub", "Docker", "CI/CD", "Vercel", "VS Code"],
+    number: "03",
+    category: "Engineering Craft",
+    description: "Automated workflows, version control, and production observability.",
+    items: ["Git & GitHub", "Docker", "CI/CD", "Vercel"],
   },
 ];
 
-export const PROJECTS: Project[] = [
+export const PROJECTS: ProjectCaseStudy[] = [
   {
-    title: "ZEUS Portfolio",
+    index: "01",
+    title: "ZEUS Platform",
+    subtitle: "Editorial Identity & Portfolio Architecture",
     description:
-      "A sleek, dark-themed personal portfolio built with Next.js, TypeScript, and Tailwind CSS to showcase work, skills, and career milestones.",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS"],
+      "A bespoke developer portfolio combining architectural visual storytelling with fast static rendering, structured metadata, and a restrained dark charcoal and bronze design language.",
+    year: "2026",
+    role: "Design & Engineering",
+    status: "Live",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    metrics: [
+      { label: "Architecture", value: "App Router" },
+      { label: "Rendering", value: "Static" },
+    ],
+    image: "/images/zeus-island.jpg",
+    imageAlt: "Original floating miniature island diorama with modern architecture",
     githubUrl: "https://github.com/Shrenish/ZEUS-Portfolio",
   },
   {
+    index: "02",
     title: "TaskFlow Studio",
+    subtitle: "Keyboard-First Engineering Workspace",
     description:
-      "A keyboard-first project management workspace with real-time updates, sprint boards, and clean analytics for small engineering teams.",
-    tags: ["React", "Node.js", "PostgreSQL"],
+      "A focused project management workspace built for small engineering teams, featuring instant command navigation, sprint boards, and distraction-free status reporting.",
+    year: "2025",
+    role: "Full-Stack Developer",
+    status: "Case Study",
+    stack: ["React", "Node.js", "PostgreSQL"],
+    metrics: [
+      { label: "Latency", value: "< 50ms" },
+      { label: "Scope", value: "End-to-End" },
+    ],
+    image: "/images/project-taskflow.jpg",
+    imageAlt: "Minimalist layered dark glass workspace visualization for TaskFlow Studio",
     githubUrl: "https://github.com/Shrenish",
   },
   {
+    index: "03",
     title: "Pulse API Monitor",
+    subtitle: "Uptime & Latency Observability",
     description:
-      "Lightweight uptime and latency monitoring dashboard with webhook alerts, response-time history, and incident summaries.",
-    tags: ["TypeScript", "Express", "Docker"],
+      "Lightweight monitoring platform delivering real-time endpoint health checks, response-time telemetry, and automated webhook incident summaries.",
+    year: "2025",
+    role: "Systems & UI",
+    status: "Open Source",
+    stack: ["TypeScript", "Express", "Docker"],
+    metrics: [
+      { label: "Reliability", value: "99.9%" },
+      { label: "Alerts", value: "Webhooks" },
+    ],
+    image: "/images/project-pulse.jpg",
+    imageAlt: "Dark architectural telemetry wave visualization for Pulse API Monitor",
     githubUrl: "https://github.com/Shrenish",
   },
 ];
@@ -78,10 +128,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "Independent / Freelance",
     period: "2024 — Present",
     summary:
-      "Designing and shipping end-to-end web applications for clients and personal open-source projects.",
+      "Architecting and shipping end-to-end web applications for clients and original open-source projects.",
     highlights: [
-      "Built responsive Next.js frontends with strong performance and accessibility.",
-      "Integrated authentication, databases, and automated deployment pipelines.",
+      "Engineered responsive Next.js platforms with disciplined typography and high performance.",
+      "Delivered authentication, database modeling, and automated CI/CD deployment workflows.",
     ],
   },
   {
@@ -89,10 +139,10 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "Software Engineering Projects",
     period: "2022 — 2024",
     summary:
-      "Developed reusable UI component libraries and interactive dashboards using React and TypeScript.",
+      "Built modular UI component libraries and data-driven dashboards with React and TypeScript.",
     highlights: [
-      "Reduced UI regressions through strict TypeScript contracts and modular architecture.",
-      "Collaborated on API design and state management patterns.",
+      "Reduced UI regressions through strict TypeScript contracts and clean component boundaries.",
+      "Collaborated closely on REST API design and predictable state management.",
     ],
   },
 ];

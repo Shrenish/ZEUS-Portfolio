@@ -1,21 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import {
   ArrowUpRight,
-  Code2,
   Github,
   Linkedin,
   Mail,
-  MapPin,
   Send,
-  Zap,
 } from "lucide-react";
 import {
+  DISCIPLINES,
   EXPERIENCE,
   PROFILE,
   PROJECTS,
-  SKILLS,
 } from "@/data/portfolio";
 
 export default function HomePage() {
@@ -33,290 +31,377 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-zinc-100">
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-zinc-800/70 bg-[#0a0a0f]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+    <div className="min-h-screen bg-[#0e1012] text-[#f0ece4]">
+      {/* Sophisticated Minimal Navigation */}
+      <header className="sticky top-0 z-50 border-b border-[#f0ece4]/[0.08] bg-[#0e1012]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6 lg:px-10">
           <a
             href="#top"
-            className="flex items-center gap-2 font-semibold tracking-tight text-white"
+            className="flex items-center gap-3 text-[#f0ece4] transition hover:opacity-90"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
-              <Zap className="h-4 w-4" />
+            <span className="h-2 w-2 rounded-full bg-[#b89364]" />
+            <span className="font-mono-meta text-sm font-medium tracking-[0.28em]">
+              {PROFILE.brand}
             </span>
-            <span>{PROFILE.brand}</span>
           </a>
 
-          <nav className="hidden items-center gap-6 text-sm text-zinc-400 sm:flex">
-            <a href="#about" className="transition hover:text-white">
+          <nav className="hidden items-center gap-8 text-[13px] tracking-wide text-[#9a968e] sm:flex">
+            <a href="#about" className="transition hover:text-[#f0ece4]">
               About
             </a>
-            <a href="#projects" className="transition hover:text-white">
-              Projects
+            <a href="#projects" className="transition hover:text-[#f0ece4]">
+              Work
             </a>
-            <a href="#experience" className="transition hover:text-white">
+            <a href="#experience" className="transition hover:text-[#f0ece4]">
               Experience
             </a>
             <a
               href="#contact"
-              className="rounded-lg bg-zinc-100 px-3.5 py-1.5 font-medium text-zinc-950 transition hover:bg-white"
+              className="border border-[#b89364]/45 px-4 py-2 text-[#d2b184] transition hover:border-[#b89364] hover:bg-[#b89364]/10"
             >
-              Contact
+              Inquire
             </a>
           </nav>
         </div>
       </header>
 
-      <main id="top" className="mx-auto max-w-5xl px-6">
-        {/* Hero */}
-        <section className="relative py-24 sm:py-32">
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
+      <main id="top" className="mx-auto max-w-6xl px-6 lg:px-10">
+        {/* Asymmetric Editorial Hero with Signature Floating Island */}
+        <section className="grid min-h-[calc(100vh-5rem)] items-center gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
+          <div className="order-2 lg:order-1 lg:col-span-6">
+            <p className="font-mono-meta text-[11px] uppercase tracking-[0.25em] text-[#b89364]">
+              {PROFILE.eyebrow}
+            </p>
 
-          <div className="relative max-w-2xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/70 px-3.5 py-1 text-xs font-medium text-zinc-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Available for interesting projects
-            </div>
-
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
-              Hi, I&apos;m {PROFILE.name}.
-              <span className="mt-2 block bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-                {PROFILE.role}
+            <h1 className="font-display mt-6 text-5xl font-medium leading-[1.02] tracking-tight text-[#f0ece4] sm:text-6xl lg:text-7xl">
+              {PROFILE.name}
+              <span className="mt-2 block italic text-[#b89364]">
+                Software &amp; Systems
               </span>
             </h1>
 
-            <p className="mt-6 text-lg leading-relaxed text-zinc-400">
+            <p className="mt-7 max-w-lg text-base leading-relaxed text-[#9a968e] sm:text-lg">
               {PROFILE.tagline}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-10 flex flex-wrap items-center gap-5">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-medium text-zinc-950 transition hover:bg-sky-400"
+                className="inline-flex items-center gap-2 bg-[#b89364] px-6 py-3 text-sm font-medium tracking-wide text-[#0e1012] transition hover:bg-[#d2b184]"
               >
-                View Projects
+                Explore Case Studies
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-900"
+                className="inline-flex items-center gap-2 border-b border-[#7a8a99]/60 pb-1 text-sm text-[#f0ece4] transition hover:border-[#b89364] hover:text-[#d2b184]"
               >
-                Get in Touch
+                Start a Conversation
               </a>
+            </div>
+
+            <div className="mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-[#f0ece4]/[0.08] pt-6">
+              <div>
+                <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#7a8a99]">
+                  Base
+                </p>
+                <p className="mt-1 text-sm text-[#f0ece4]">{PROFILE.location}</p>
+              </div>
+              <div>
+                <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#7a8a99]">
+                  Focus
+                </p>
+                <p className="mt-1 text-sm text-[#f0ece4]">Full-Stack</p>
+              </div>
+              <div>
+                <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#7a8a99]">
+                  Status
+                </p>
+                <p className="mt-1 text-sm text-[#d2b184]">Available</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative order-1 flex items-center justify-center lg:order-2 lg:col-span-6">
+            <div className="pointer-events-none absolute inset-6 rounded-full bg-[#7a8a99]/10 blur-3xl" />
+            <div className="animate-float-slow relative w-full max-w-[540px]">
+              <Image
+                src="/images/zeus-island.jpg"
+                alt="Floating miniature island with modern minimalist architecture"
+                width={900}
+                height={900}
+                priority
+                className="h-auto w-full object-contain drop-shadow-[0_32px_60px_rgba(0,0,0,0.65)]"
+              />
             </div>
           </div>
         </section>
 
-        {/* About & Skills */}
+        {/* About & Disciplines */}
         <section
           id="about"
-          className="border-t border-zinc-800/70 py-20"
+          className="border-t border-[#f0ece4]/[0.08] py-24 lg:py-32"
         >
-          <div className="grid gap-12 lg:grid-cols-12">
+          <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
-                About
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.25em] text-[#b89364]">
+                01 / Philosophy
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Turning ideas into clean software
+              <h2 className="font-display mt-4 text-4xl font-medium leading-[1.1] text-[#f0ece4] sm:text-5xl">
+                Crafted like architecture, engineered for longevity.
               </h2>
-              <p className="mt-4 leading-relaxed text-zinc-400">
+              <p className="mt-6 leading-relaxed text-[#9a968e]">
                 {PROFILE.about}
               </p>
-              <div className="mt-6 flex items-center gap-2 text-sm text-zinc-400">
-                <MapPin className="h-4 w-4 text-sky-400" />
-                <span>{PROFILE.location}</span>
-              </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
-              {SKILLS.map((group) => (
+            <div className="divide-y divide-[#f0ece4]/[0.08] border-y border-[#f0ece4]/[0.08] lg:col-span-7">
+              {DISCIPLINES.map((group) => (
                 <div
-                  key={group.category}
-                  className="rounded-xl border border-zinc-800/80 bg-[#111118] p-5"
+                  key={group.number}
+                  className="grid gap-4 py-7 sm:grid-cols-12 sm:items-start"
                 >
-                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-                    <Code2 className="h-4 w-4 text-sky-400" />
-                    {group.category}
+                  <span className="font-mono-meta text-xs text-[#b89364] sm:col-span-2">
+                    {group.number}
+                  </span>
+                  <div className="sm:col-span-5">
+                    <h3 className="text-base font-medium text-[#f0ece4]">
+                      {group.category}
+                    </h3>
+                    <p className="mt-1 text-sm text-[#9a968e]">
+                      {group.description}
+                    </p>
                   </div>
-                  <ul className="space-y-2 text-sm text-zinc-400">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 sm:col-span-5 sm:justify-end">
                     {group.items.map((skill) => (
-                      <li key={skill}>{skill}</li>
+                      <span
+                        key={skill}
+                        className="font-mono-meta text-xs text-[#7a8a99]"
+                      >
+                        {skill}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Projects */}
+        {/* Premium Case-Study Project Showcase */}
         <section
           id="projects"
-          className="border-t border-zinc-800/70 py-20"
+          className="border-t border-[#f0ece4]/[0.08] py-24 lg:py-32"
         >
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
-                Projects
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.25em] text-[#b89364]">
+                02 / Selected Work
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Selected Work
+              <h2 className="font-display mt-4 text-4xl font-medium text-[#f0ece4] sm:text-5xl">
+                Case Studies
               </h2>
             </div>
             <a
               href={PROFILE.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-zinc-400 transition hover:text-white"
+              className="inline-flex items-center gap-2 text-sm text-[#9a968e] transition hover:text-[#f0ece4]"
             >
-              More on GitHub
-              <ArrowUpRight className="h-4 w-4" />
+              View GitHub Archive
+              <ArrowUpRight className="h-4 w-4 text-[#b89364]" />
             </a>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {PROJECTS.map((project) => (
-              <article
-                key={project.title}
-                className="group flex flex-col justify-between rounded-xl border border-zinc-800/80 bg-[#111118] p-6 transition hover:border-zinc-700"
-              >
-                <div>
-                  <h3 className="text-lg font-semibold text-white transition group-hover:text-sky-400">
-                    {project.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                    {project.description}
-                  </p>
-                </div>
-
-                <div className="mt-6">
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300 ring-1 ring-zinc-800"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+          <div className="mt-16 space-y-24">
+            {PROJECTS.map((project, idx) => {
+              const reversed = idx % 2 === 1;
+              return (
+                <article
+                  key={project.title}
+                  className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12"
+                >
+                  <div
+                    className={`group relative overflow-hidden border border-[#f0ece4]/[0.08] bg-[#14171a] lg:col-span-7 ${
+                      reversed ? "lg:order-2" : "lg:order-1"
+                    }`}
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <Image
+                        src={project.image}
+                        alt={project.imageAlt}
+                        width={1200}
+                        height={750}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-4 border-t border-zinc-800/80 pt-4 text-sm">
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-zinc-300 transition hover:text-white"
-                    >
-                      <Github className="h-4 w-4" />
-                      Source
-                    </a>
-                    {project.liveUrl && (
+                  <div
+                    className={`lg:col-span-5 ${
+                      reversed ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono-meta text-xs text-[#b89364]">
+                        {project.index}
+                      </span>
+                      <span className="h-px w-8 bg-[#b89364]/40" />
+                      <span className="font-mono-meta text-[11px] uppercase tracking-[0.18em] text-[#7a8a99]">
+                        {project.year} · {project.status}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display mt-4 text-3xl font-medium text-[#f0ece4] sm:text-4xl">
+                      {project.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-[#b89364]">
+                      {project.subtitle}
+                    </p>
+                    <p className="mt-5 text-sm leading-relaxed text-[#9a968e] sm:text-base">
+                      {project.description}
+                    </p>
+
+                    <div className="mt-6 grid grid-cols-2 gap-4 border-y border-[#f0ece4]/[0.08] py-4">
+                      {project.metrics.map((metric) => (
+                        <div key={metric.label}>
+                          <p className="font-mono-meta text-[10px] uppercase tracking-[0.18em] text-[#7a8a99]">
+                            {metric.label}
+                          </p>
+                          <p className="mt-1 text-sm font-medium text-[#f0ece4]">
+                            {metric.value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="font-mono-meta text-xs text-[#9a968e]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-7 flex items-center gap-6">
                       <a
-                        href={project.liveUrl}
+                        href={project.githubUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-sky-400 transition hover:text-sky-300"
+                        className="inline-flex items-center gap-2 text-sm text-[#f0ece4] transition hover:text-[#d2b184]"
                       >
-                        Live
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <Github className="h-4 w-4" />
+                        Source Code
                       </a>
-                    )}
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm text-[#b89364] transition hover:text-[#d2b184]"
+                        >
+                          Live Demo
+                          <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
 
-        {/* Experience */}
+        {/* Experience Ledger */}
         <section
           id="experience"
-          className="border-t border-zinc-800/70 py-20"
+          className="border-t border-[#f0ece4]/[0.08] py-24 lg:py-32"
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
-            Experience
+          <p className="font-mono-meta text-[11px] uppercase tracking-[0.25em] text-[#b89364]">
+            03 / Experience
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display mt-4 text-4xl font-medium text-[#f0ece4] sm:text-5xl">
             Timeline
           </h2>
 
-          <div className="mt-10 space-y-6">
+          <div className="mt-12 divide-y divide-[#f0ece4]/[0.08] border-y border-[#f0ece4]/[0.08]">
             {EXPERIENCE.map((item) => (
               <div
                 key={`${item.role}-${item.period}`}
-                className="relative rounded-xl border border-zinc-800/80 bg-[#111118] p-6"
+                className="grid gap-6 py-10 lg:grid-cols-12"
               >
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">
-                      {item.role}
-                    </h3>
-                    <p className="text-sm text-sky-400">{item.company}</p>
-                  </div>
-                  <span className="w-fit rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-zinc-400">
+                <div className="lg:col-span-3">
+                  <p className="font-mono-meta text-xs text-[#b89364]">
                     {item.period}
-                  </span>
+                  </p>
+                  <p className="mt-1 text-sm text-[#7a8a99]">{item.company}</p>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                  {item.summary}
-                </p>
-                <ul className="mt-4 space-y-1.5 text-sm text-zinc-300">
-                  {item.highlights.map((h) => (
-                    <li key={h} className="flex gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="lg:col-span-9">
+                  <h3 className="font-display text-2xl font-medium text-[#f0ece4] sm:text-3xl">
+                    {item.role}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#9a968e] sm:text-base">
+                    {item.summary}
+                  </p>
+                  <ul className="mt-5 space-y-2 text-sm text-[#f0ece4]/85">
+                    {item.highlights.map((h) => (
+                      <li key={h} className="flex gap-3">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#b89364]" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Contact */}
+        {/* Contact Section */}
         <section
           id="contact"
-          className="border-t border-zinc-800/70 py-20"
+          className="border-t border-[#f0ece4]/[0.08] py-24 lg:py-32"
         >
-          <div className="grid gap-12 lg:grid-cols-12">
+          <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
-                Contact
+              <p className="font-mono-meta text-[11px] uppercase tracking-[0.25em] text-[#b89364]">
+                04 / Contact
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Let&apos;s build something together
+              <h2 className="font-display mt-4 text-4xl font-medium leading-[1.08] text-[#f0ece4] sm:text-5xl">
+                Let&apos;s build something enduring.
               </h2>
-              <p className="mt-4 leading-relaxed text-zinc-400">
-                Have a project in mind or just want to say hello? Send a message
-                using the form or reach out through any of the links below.
+              <p className="mt-6 leading-relaxed text-[#9a968e]">
+                Open to thoughtful engineering collaborations, full-stack
+                builds, and technical conversations.
               </p>
 
-              <div className="mt-8 space-y-3 text-sm">
+              <div className="mt-10 space-y-4 text-sm">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="flex items-center gap-3 text-zinc-300 transition hover:text-white"
+                  className="flex items-center gap-3 text-[#f0ece4]/85 transition hover:text-[#d2b184]"
                 >
-                  <Mail className="h-4 w-4 text-sky-400" />
+                  <Mail className="h-4 w-4 text-[#b89364]" />
                   {PROFILE.email}
                 </a>
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 text-zinc-300 transition hover:text-white"
+                  className="flex items-center gap-3 text-[#f0ece4]/85 transition hover:text-[#d2b184]"
                 >
-                  <Github className="h-4 w-4 text-sky-400" />
+                  <Github className="h-4 w-4 text-[#b89364]" />
                   github.com/Shrenish
                 </a>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 text-zinc-300 transition hover:text-white"
+                  className="flex items-center gap-3 text-[#f0ece4]/85 transition hover:text-[#d2b184]"
                 >
-                  <Linkedin className="h-4 w-4 text-sky-400" />
+                  <Linkedin className="h-4 w-4 text-[#b89364]" />
                   LinkedIn
                 </a>
               </div>
@@ -325,13 +410,13 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <form
                 onSubmit={handleSubmit}
-                className="space-y-4 rounded-xl border border-zinc-800/80 bg-[#111118] p-6"
+                className="space-y-5 border border-[#f0ece4]/[0.08] bg-[#14171a] p-8"
               >
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="name"
-                      className="mb-1.5 block text-xs font-medium text-zinc-400"
+                      className="font-mono-meta mb-2 block text-[11px] uppercase tracking-[0.18em] text-[#7a8a99]"
                     >
                       Name
                     </label>
@@ -344,13 +429,13 @@ export default function HomePage() {
                         setFormState((s) => ({ ...s, name: e.target.value }))
                       }
                       placeholder="Your name"
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-sky-500"
+                      className="w-full border border-[#f0ece4]/10 bg-[#0e1012] px-4 py-3 text-sm text-[#f0ece4] placeholder-[#7a8a99]/50 outline-none transition focus:border-[#b89364]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="email"
-                      className="mb-1.5 block text-xs font-medium text-zinc-400"
+                      className="font-mono-meta mb-2 block text-[11px] uppercase tracking-[0.18em] text-[#7a8a99]"
                     >
                       Email
                     </label>
@@ -363,7 +448,7 @@ export default function HomePage() {
                         setFormState((s) => ({ ...s, email: e.target.value }))
                       }
                       placeholder="you@example.com"
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-sky-500"
+                      className="w-full border border-[#f0ece4]/10 bg-[#0e1012] px-4 py-3 text-sm text-[#f0ece4] placeholder-[#7a8a99]/50 outline-none transition focus:border-[#b89364]"
                     />
                   </div>
                 </div>
@@ -371,7 +456,7 @@ export default function HomePage() {
                 <div>
                   <label
                     htmlFor="message"
-                    className="mb-1.5 block text-xs font-medium text-zinc-400"
+                    className="font-mono-meta mb-2 block text-[11px] uppercase tracking-[0.18em] text-[#7a8a99]"
                   >
                     Message
                   </label>
@@ -384,21 +469,21 @@ export default function HomePage() {
                       setFormState((s) => ({ ...s, message: e.target.value }))
                     }
                     placeholder="Tell me about your project..."
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-sky-500"
+                    className="w-full border border-[#f0ece4]/10 bg-[#0e1012] px-4 py-3 text-sm text-[#f0ece4] placeholder-[#7a8a99]/50 outline-none transition focus:border-[#b89364]"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-medium text-zinc-950 transition hover:bg-sky-400"
+                    className="inline-flex items-center gap-2 bg-[#b89364] px-6 py-3 text-sm font-medium tracking-wide text-[#0e1012] transition hover:bg-[#d2b184]"
                   >
                     <Send className="h-4 w-4" />
                     Send Message
                   </button>
                   {submitted && (
-                    <span className="text-sm text-emerald-400">
-                      Thanks! Your message has been queued.
+                    <span className="text-sm text-[#d2b184]">
+                      Thank you — your message has been recorded.
                     </span>
                   )}
                 </div>
@@ -409,13 +494,12 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-800/70 py-8">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 text-xs text-zinc-500 sm:flex-row">
-          <p>
-            &copy; {new Date().getFullYear()} {PROFILE.brand}. Built with Next.js
-            &amp; Tailwind CSS.
+      <footer className="border-t border-[#f0ece4]/[0.08] py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-[#7a8a99] sm:flex-row lg:px-10">
+          <p className="font-mono-meta tracking-[0.16em]">
+            &copy; {new Date().getFullYear()} {PROFILE.brand}
           </p>
-          <a href="#top" className="transition hover:text-zinc-300">
+          <a href="#top" className="transition hover:text-[#f0ece4]">
             Back to top &uarr;
           </a>
         </div>

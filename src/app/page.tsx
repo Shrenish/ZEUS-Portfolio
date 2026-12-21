@@ -69,6 +69,7 @@ export default function ZeusWorldPage() {
   const [showLegend, setShowLegend] = useState(false);
   const [explorationMode, setExplorationMode] = useState<"camera" | "character">("camera");
   const [mobileMove, setMobileMove] = useState<"forward" | "backward" | "left" | "right" | null>(null);
+  const [mobileJump, setMobileJump] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const soundCleanupRef = useRef<(() => void) | null>(null);
   const [contactForm, setContactForm] = useState({
@@ -111,6 +112,7 @@ export default function ZeusWorldPage() {
     setOrbitFocus(false);
     setZoom(1);
     setMobileMove(null);
+    setMobileJump(false);
   }
 
   function changeExplorationMode(mode: "camera" | "character") {
@@ -118,6 +120,7 @@ export default function ZeusWorldPage() {
     setOrbitFocus(false);
     setShowLegend(false);
     setMobileMove(null);
+    setMobileJump(false);
     setZoom(1);
     setAutoRotate(mode === "camera");
     setExplorationMode(mode);
@@ -323,6 +326,7 @@ export default function ZeusWorldPage() {
             orbitFocus={orbitFocus}
             explorationMode={explorationMode}
             mobileMove={mobileMove}
+            mobileJump={mobileJump}
             selectedProjectId={selectedProjectId}
             onSelectDistrict={(id) => {
               if (explorationMode === "character") setExplorationMode("camera");
@@ -380,6 +384,8 @@ export default function ZeusWorldPage() {
               <span className="mx-2 text-white/20">/</span>
               <span className="text-[#51ddf2]">SHIFT</span> SPRINT
               <span className="mx-2 text-white/20">/</span>
+              <span className="text-[#51ddf2]">SPACE</span> JUMP
+              <span className="mx-2 text-white/20">/</span>
               <span className="text-[#51ddf2]">E</span> INTERACT
             </div>
 
@@ -407,6 +413,19 @@ export default function ZeusWorldPage() {
                 →
               </button>
             </div>
+            
+            <button
+              type="button"
+              aria-label="Jump"
+              className="hud-pill fixed bottom-28 right-5 z-40 rounded-full px-5 py-4 font-mono-hud text-[10px] font-semibold tracking-wider text-[#51ddf2] active:scale-95 md:hidden"
+              onPointerDown={(event) => { event.preventDefault(); setMobileJump(true); }}
+              onPointerUp={() => setMobileJump(false)}
+              onPointerCancel={() => setMobileJump(false)}
+              onPointerLeave={() => setMobileJump(false)}
+            >
+              JUMP
+            </button>
+
           </>
         )}
 

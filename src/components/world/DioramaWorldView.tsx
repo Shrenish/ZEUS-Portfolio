@@ -89,7 +89,7 @@ export default function DioramaWorldView({
                 }`}
               >
                 <p className="font-mono-hud text-[9px] tracking-[0.16em] text-[#51ddf2]">
-                  {district.code} //
+                  {district.code} {"//"}
                 </p>
                 <p className="whitespace-nowrap text-[11px] font-semibold tracking-[0.05em] text-[#e9f0f5]">
                   {district.label}

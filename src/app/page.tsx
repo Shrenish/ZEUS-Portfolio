@@ -96,24 +96,32 @@ export default function ZeusWorldPage() {
     PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
 
   useEffect(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl2") ||
-        canvas.getContext("webgl") ||
-        canvas.getContext("experimental-webgl");
-      if (!gl) {
+    let cancelled = false;
+    const id = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      try {
+        const canvas = document.createElement("canvas");
+        const gl =
+          canvas.getContext("webgl2") ||
+          canvas.getContext("webgl") ||
+          canvas.getContext("experimental-webgl");
+        if (!gl) {
+          setWebglAvailable(false);
+          setWorldEngine("2d");
+        }
+      } catch {
         setWebglAvailable(false);
         setWorldEngine("2d");
       }
-    } catch {
-      setWebglAvailable(false);
-      setWorldEngine("2d");
-    }
 
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
-      setAutoRotate(false);
-    }
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+        setAutoRotate(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(id);
+    };
   }, []);
 
   useEffect(() => {
@@ -328,7 +336,7 @@ export default function ZeusWorldPage() {
               <span className="text-lg font-bold tracking-[0.16em] text-[#51ddf2]">
                 {PROFILE.brand}
               </span>
-              <span className="hidden text-[#677c8d] sm:inline">//</span>
+              <span className="hidden text-[#677c8d] sm:inline">{"//"}</span>
             </button>
             <div className="hidden truncate md:block">
               <p className="font-mono-hud text-[11px] font-medium tracking-[0.1em] text-[#e9f0f5]">
@@ -1286,7 +1294,7 @@ export default function ZeusWorldPage() {
             : "01–07 WORLD DISTRICTS"}
         </p>
         <p className="font-mono-hud text-[9px] tracking-[0.14em] text-[#9aabb9]">
-          // MINIATURE WORLD PORTFOLIO
+          {"//"} MINIATURE WORLD PORTFOLIO
         </p>
       </button>
 

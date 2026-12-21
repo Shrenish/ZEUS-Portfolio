@@ -758,10 +758,12 @@ function ExplorerAvatar() {
 function ExplorerController({
   enabled,
   paused,
+  mobileMove,
   onInteract,
 }: {
   enabled: boolean;
   paused: boolean;
+  mobileMove: "forward" | "backward" | "left" | "right" | null;
   onInteract: (id: DistrictId) => void;
 }) {
   const avatar = useRef<THREE.Group>(null);

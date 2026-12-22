@@ -19,13 +19,13 @@
   --coastal-road: #303a43;
   --bridge-edge: #536d7f;
 
-  /* Obsidian x Oxblood UI Palette */
+  /* Nocturne Violet UI Palette */
   --bg: var(--zeus-bg);
-  --glass-panel: rgba(25, 20, 23, 0.95);
+  --glass-panel: rgba(21, 17, 29, 0.96);
   --elevated-surface: var(--zeus-surface-elevated);
   --border: var(--zeus-border);
   --active-cyan: var(--zeus-accent-warm);
-  --cyan-glow: rgba(101, 30, 50, 0.35);
+  --cyan-glow: rgba(121, 82, 199, 0.35);
   --violet-accent: var(--zeus-accent);
   --main-text: var(--zeus-text);
   --secondary-text: var(--zeus-text-secondary);
@@ -95,10 +95,10 @@ body {
   animation: slow-orbit 16s ease-in-out infinite;
 }
 
-/* Obsidian x Oxblood dark custom scrollbar */
+/* Nocturne Violet dark custom scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #651e32 #100d10;
+  scrollbar-color: #7952c7 #09080d;
 }
 
 *::-webkit-scrollbar {
@@ -107,16 +107,16 @@ body {
 }
 
 *::-webkit-scrollbar-track {
-  background: #100d10;
+  background: #09080d;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #651e32;
+  background-color: #7952c7;
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #b77c89;
+  background-color: #b69ae8;
 }
 
 @media (prefers-reduced-motion: reduce) {

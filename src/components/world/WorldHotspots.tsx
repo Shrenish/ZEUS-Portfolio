@@ -32,14 +32,17 @@ function createHotspotTexture(
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = "700 32px monospace";
+  ctx.font = "700 30px monospace";
   ctx.fillStyle = expanded ? "#F5B95B" : "#D6A66A";
   ctx.textBaseline = "middle";
   ctx.fillText(code, 24, 46);
 
-  ctx.font = "600 34px sans-serif";
+  ctx.fillStyle = expanded ? "rgba(214, 166, 106, 0.75)" : "rgba(167, 173, 176, 0.45)";
+  ctx.fillRect(72, 26, 2, 38);
+
+  ctx.font = "600 33px sans-serif";
   ctx.fillStyle = "#EAE6DC";
-  ctx.fillText(name, 80, 46);
+  ctx.fillText(name, 88, 46);
 
   if (expanded) {
     ctx.font = "400 23px sans-serif";

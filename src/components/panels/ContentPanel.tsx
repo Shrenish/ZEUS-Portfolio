@@ -2,7 +2,6 @@
 
 import React, { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { DistrictIllustration } from "@/components/panels/DistrictIllustration";
 
 interface ContentPanelProps {
   open: boolean;
@@ -58,7 +57,6 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
         </button>
       </div>
       <div className="mt-5 text-[16px] leading-relaxed text-[#F0E5DC]">
-        <DistrictIllustration code={code} />
         {children}
       </div>
     </aside>

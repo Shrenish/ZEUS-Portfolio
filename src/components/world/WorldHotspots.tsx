@@ -18,7 +18,7 @@ function createHotspotTexture(
   expanded: boolean
 ) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
+  canvas.width = 640;
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
@@ -28,7 +28,7 @@ function createHotspotTexture(
   ctx.strokeStyle = expanded ? "#D6A66A" : "#2A3540";
   ctx.lineWidth = expanded ? 2.5 : 1.5;
   ctx.beginPath();
-  ctx.roundRect(8, 8, 496, expanded ? 110 : 76, 10);
+  ctx.roundRect(8, 8, 624, expanded ? 110 : 76, 10);
   ctx.fill();
   ctx.stroke();
 
@@ -85,7 +85,7 @@ function HotspotSprite({
   return (
     <group position={district.hotspotPosition}>
       <sprite
-        scale={[6.4, 1.65, 1]}
+        scale={[7.2, 1.65, 1]}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(district.id);

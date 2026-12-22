@@ -19,14 +19,14 @@
   --coastal-road: #303a43;
   --bridge-edge: #536d7f;
 
-  /* Nocturne Violet UI Palette */
+  /* Neo Atlas UI Palette */
   --bg: var(--zeus-bg);
-  --glass-panel: rgba(21, 17, 29, 0.96);
+  --glass-panel: rgba(20, 27, 32, 0.96);
   --elevated-surface: var(--zeus-surface-elevated);
   --border: var(--zeus-border);
-  --active-cyan: var(--zeus-accent-warm);
-  --cyan-glow: rgba(121, 82, 199, 0.35);
-  --violet-accent: var(--zeus-accent);
+  --active-cyan: var(--zeus-accent);
+  --cyan-glow: rgba(0, 191, 166, 0.28);
+  --violet-accent: var(--zeus-accent-deep);
   --main-text: var(--zeus-text);
   --secondary-text: var(--zeus-text-secondary);
   --muted-text: var(--zeus-text-muted);
@@ -95,10 +95,10 @@ body {
   animation: slow-orbit 16s ease-in-out infinite;
 }
 
-/* Nocturne Violet dark custom scrollbar */
+/* Neo Atlas dark custom scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #7952c7 #09080d;
+  scrollbar-color: #087f73 #080b0f;
 }
 
 *::-webkit-scrollbar {
@@ -107,16 +107,16 @@ body {
 }
 
 *::-webkit-scrollbar-track {
-  background: #09080d;
+  background: #080b0f;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #7952c7;
+  background-color: #087f73;
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #b69ae8;
+  background-color: #00bfa6;
 }
 
 @media (prefers-reduced-motion: reduce) {

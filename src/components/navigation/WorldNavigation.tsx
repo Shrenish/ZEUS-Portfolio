@@ -20,15 +20,15 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
   onToggleMobileLegend,
 }) => {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-[#302044] bg-[#09080D]/94 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-[#222D32] bg-[#080B0F]/94 backdrop-blur-md">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3.5">
           <button
             type="button"
             onClick={onResetView}
-            className="text-left font-serif text-[26px] font-semibold leading-none tracking-wide text-[#EEE8F5] transition hover:text-[#B69AE8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B69AE8]"
+            className="text-left font-serif text-[26px] font-semibold leading-none tracking-wide text-[#E9EDE8] transition hover:text-[#00BFA6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00BFA6]"
           >
-            ZEUS <span className="font-mono text-xs text-[#B69AE8]">{"//"}</span>{" "}
+            ZEUS <span className="font-mono text-xs text-[#00BFA6]">{"//"}</span>{" "}
             <span className="font-sans text-[14px] font-semibold tracking-[0.06em]">
               SHRENISH SARAVANAN
             </span>
@@ -44,8 +44,8 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
                 onClick={() => onSelectRoute(route)}
                 className={`border-b-2 pb-1 transition ${
                   activeRoute === route
-                    ? "border-[#7952C7] text-[#EEE8F5]"
-                    : "border-transparent text-[#A79EAF] hover:text-[#EEE8F5]"
+                    ? "border-[#00BFA6] text-[#E9EDE8]"
+                    : "border-transparent text-[#93A1A8] hover:text-[#E9EDE8]"
                 }`}
               >
                 {route}
@@ -56,7 +56,7 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
           <button
             type="button"
             onClick={onToggleMobileLegend}
-            className="rounded border border-[#302044] bg-[#15111D] px-3 py-1.5 font-mono text-[13px] tracking-[0.06em] text-[#EEE8F5] transition hover:border-[#7952C7] lg:hidden"
+            className="rounded border border-[#222D32] bg-[#141B20] px-3 py-1.5 font-mono text-[13px] tracking-[0.06em] text-[#E9EDE8] transition hover:border-[#00BFA6] lg:hidden"
           >
             DISTRICTS
           </button>
@@ -64,7 +64,7 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
           <button
             type="button"
             onClick={onOpenResume}
-            className="rounded border border-[#7952C7] bg-[#7952C7]/20 px-4 py-1.5 font-mono text-[13px] font-medium tracking-[0.08em] text-[#EEE8F5] transition hover:bg-[#7952C7]"
+            className="rounded border border-[#00BFA6] bg-[#00BFA6]/15 px-4 py-1.5 font-mono text-[13px] font-medium tracking-[0.08em] text-[#E9EDE8] transition hover:bg-[#00BFA6] hover:text-[#080B0F]"
           >
             RESUME
           </button>

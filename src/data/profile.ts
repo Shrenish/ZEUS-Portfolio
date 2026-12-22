@@ -10,7 +10,7 @@ export const PROFILE = {
    * Replace this single asset or path with the genuine portrait photograph.
    * Deliberately uses a neutral architectural placeholder — never a fabricated human photo.
    */
-  profileImage: "/images/profile/profile-placeholder.png",
+  profileImage: "/images/profile.jpg",
   biography:
     "Computer Science undergraduate building AI-enabled applications, backend systems and ML prototypes. Experienced in prompt engineering, software testing, UI/UX prototyping and workflow automation. Published co-author in healthcare machine learning.",
   coreFocus: [

@@ -23,9 +23,20 @@ function createHotspotTexture(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
+const DISTRICT_ACCENTS: Record<string, string> = {
+  "01": "#00BFA6",
+  "02": "#69BDE0",
+  "03": "#35D6B0",
+  "04": "#D8B58B",
+  "05": "#E47C59",
+  "06": "#9698D8",
+  "07": "#A6C66B",
+};
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = expanded ? "rgba(48, 32, 68, 0.94)" : "rgba(9, 8, 13, 0.90)";
-  ctx.strokeStyle = expanded ? "#B69AE8" : "#7952C7";
+  const accent = DISTRICT_ACCENTS[code] ?? "#00BFA6";
+  ctx.fillStyle = expanded ? "rgba(20, 27, 32, 0.96)" : "rgba(8, 11, 15, 0.92)";
+  ctx.strokeStyle = expanded ? accent : "#222D32";
   ctx.lineWidth = expanded ? 2.5 : 1.5;
   ctx.beginPath();
   ctx.roundRect(8, 8, 624, expanded ? 110 : 76, 10);
@@ -33,20 +44,20 @@ function createHotspotTexture(
   ctx.stroke();
 
   ctx.font = "700 30px monospace";
-  ctx.fillStyle = expanded ? "#EEE8F5" : "#B69AE8";
+  ctx.fillStyle = accent;
   ctx.textBaseline = "middle";
   ctx.fillText(code, 24, 46);
 
-  ctx.fillStyle = expanded ? "rgba(238, 232, 245, 0.65)" : "rgba(182, 154, 232, 0.45)";
+  ctx.fillStyle = expanded ? accent : "rgba(233, 237, 232, 0.35)";
   ctx.fillRect(72, 26, 2, 38);
 
   ctx.font = "600 33px sans-serif";
-  ctx.fillStyle = "#EEE8F5";
+  ctx.fillStyle = "#E9EDE8";
   ctx.fillText(name, 88, 46);
 
   if (expanded) {
     ctx.font = "400 23px sans-serif";
-    ctx.fillStyle = "#B69AE8";
+    ctx.fillStyle = "#D8B58B";
     ctx.fillText(shortLabel, 24, 92);
   }
 
@@ -104,9 +115,9 @@ function HotspotSprite({
       <mesh position={[0, -0.5, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 0.56, 6]} />
         <meshBasicMaterial
-          color={selected || hovered ? "#B69AE8" : "#7952C7"}
+          color={selected || hovered ? "#00BFA6" : "#222D32"}
           transparent
-          opacity={dimmed ? 0.2 : 0.65}
+          opacity={dimmed ? 0.2 : 0.75}
         />
       </mesh>
     </group>

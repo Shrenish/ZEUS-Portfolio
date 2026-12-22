@@ -1,40 +1,33 @@
 "use client";
 
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  Award,
-  Check,
   Compass,
-  Copy,
-  ExternalLink,
   FileText,
   Minus,
   Plus,
   RefreshCw,
   RotateCcw,
+  SlidersHorizontal,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
-import {
-  ACHIEVEMENTS,
-  DISTRICTS,
-  OWNER_PROFILE,
-  PUBLICATION,
-} from "@/data/zeus-world";
+import { DISTRICTS, OWNER_PROFILE, PUBLICATION } from "@/data/zeus-world";
 import { useWorldSelection } from "@/hooks/useWorldSelection";
 import { DistrictId, NavRoute, ProjectItem } from "@/types/zeus";
 import { WorldNavigation } from "@/components/navigation/WorldNavigation";
 import { ContentPanel } from "@/components/panels/ContentPanel";
+import { AboutPanel } from "@/components/panels/AboutPanel";
+import { AchievementsPanel } from "@/components/panels/AchievementsPanel";
+import { ResearchPanel } from "@/components/panels/ResearchPanel";
 import { ProjectPanel } from "@/components/panels/ProjectPanel";
 import { CareerPanel } from "@/components/panels/CareerPanel";
 import { SkillsPanel } from "@/components/panels/SkillsPanel";
 import { ContactPanel } from "@/components/panels/ContactPanel";
 import { StaticWorldFallback } from "@/components/world/StaticWorldFallback";
-import { createAmbientSoundscape } from "@/lib/ambientSoundscape";
 
 const WorldScene = dynamic(
   () => import("@/components/world/WorldScene").then((m) => m.WorldScene),
@@ -72,6 +65,7 @@ export default function ZeusWorldPage() {
   const [orbitFocus, setOrbitFocus] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [showMobileLegend, setShowMobileLegend] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
@@ -92,11 +86,15 @@ export default function ZeusWorldPage() {
       setSoundEnabled(false);
       return;
     }
-    const stop = createAmbientSoundscape();
-    if (stop) {
-      soundCleanupRef.current = stop;
-      setSoundEnabled(true);
-    }
+    const audio = new Audio("/audio/zeus-ambience.mp3");
+    audio.loop = true;
+    audio.volume = 0.45;
+    void audio.play().catch(() => {});
+    soundCleanupRef.current = () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+    setSoundEnabled(true);
   }
 
   useEffect(() => {
@@ -222,48 +220,80 @@ export default function ZeusWorldPage() {
           />
         )}
 
-        {/* Opt-in Ambient Ocean & Wind Soundscape */}
-        <button
-          type="button"
-          onClick={toggleAmbientSound}
-          aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? "Mute ambient ocean sound" : "Enable ambient ocean sound"}
-          className="hud-pill fixed right-4 top-20 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-[#A79EAF] transition hover:border-[#7952C7] hover:text-[#EEE8F5]"
-        >
-          {soundEnabled ? (
-            <Volume2 className="h-3.5 w-3.5 text-[#7952C7]" />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5" />
-          )}
-          <span className="hidden sm:inline">
-            {soundEnabled ? "AMBIENCE ON" : "SOUND OFF"}
-          </span>
-        </button>
-
-        {/* Graphics Quality Selector (LOW / MED / HIGH) */}
-        {!selectedDistrict && webglAvailable && (
-          <div
-            role="group"
-            aria-label="Graphics quality"
-            className="hud-pill fixed right-4 top-32 z-30 hidden items-center gap-0.5 rounded-md p-1 font-mono-hud text-[9px] sm:flex"
+        {/* Compact Settings Popover (Ambience + Quality) */}
+        <div className="fixed right-4 top-20 z-30">
+          <button
+            type="button"
+            onClick={() => setShowSettings((prev) => !prev)}
+            aria-expanded={showSettings}
+            aria-label="Open environment settings"
+            className="hud-pill inline-flex items-center gap-2 rounded-lg border border-[#352B40] bg-[#15111D]/92 px-3 py-1.5 font-mono text-xs tracking-wider text-[#A79EAF] transition hover:border-[#7952C7] hover:text-[#EEE8F5]"
           >
-            {(["low", "medium", "high"] as const).map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setQuality(level)}
-                aria-pressed={quality === level}
-                className={`rounded px-1.5 py-0.5 uppercase tracking-wider transition ${
-                  quality === level
-                    ? "bg-[#7952C7]/20 text-[#7952C7]"
-                    : "text-[#858B8D] hover:text-[#EEE8F5]"
-                }`}
-              >
-                {level === "medium" ? "MED" : level}
-              </button>
-            ))}
-          </div>
-        )}
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#B69AE8]" />
+            <span>SETTINGS</span>
+          </button>
+
+          {showSettings && (
+            <div
+              role="dialog"
+              aria-label="Environment settings"
+              className="mt-2 w-56 rounded-lg border border-[#352B40] bg-[#15111D]/96 p-3.5 shadow-2xl backdrop-blur-md"
+            >
+              <div className="flex items-center justify-between border-b border-[#302044] pb-2">
+                <span className="font-mono text-[11px] tracking-[0.12em] text-[#B69AE8]">
+                  AMBIENCE
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleAmbientSound}
+                  aria-pressed={soundEnabled}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#302044] bg-[#201A2B] px-2.5 py-1 font-mono text-[11px] text-[#EEE8F5] transition hover:border-[#7952C7]"
+                >
+                  {soundEnabled ? (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 text-[#B69AE8]" />
+                      <span>ON</span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5 text-[#746C7D]" />
+                      <span>OFF</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {webglAvailable && (
+                <div className="mt-3">
+                  <p className="font-mono text-[11px] tracking-[0.12em] text-[#B69AE8]">
+                    QUALITY
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Graphics quality"
+                    className="mt-2 grid grid-cols-3 gap-1 rounded border border-[#302044] bg-[#09080D] p-1 font-mono text-[11px]"
+                  >
+                    {(["low", "medium", "high"] as const).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setQuality(level)}
+                        aria-pressed={quality === level}
+                        className={`rounded py-1 uppercase tracking-wider transition ${
+                          quality === level
+                            ? "bg-[#7952C7] text-[#EEE8F5]"
+                            : "text-[#A79EAF] hover:text-[#EEE8F5]"
+                        }`}
+                      >
+                        {level === "medium" ? "MED" : level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Overview Left World Districts Sidebar */}
         {!selectedDistrict && (
@@ -315,48 +345,7 @@ export default function ZeusWorldPage() {
           side="right"
           onClose={handleResetView}
         >
-          <div className="flex items-center gap-4">
-            <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded border border-[#352B40] bg-slate-900">
-              <Image
-                src={OWNER_PROFILE.profileImage}
-                alt={`${OWNER_PROFILE.name} portrait placeholder`}
-                fill
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-[#eaf4ff]">
-                {OWNER_PROFILE.name}
-              </h3>
-              <p className="mt-0.5 font-mono-hud text-[10px] text-[#B69AE8]">
-                {OWNER_PROFILE.role}
-              </p>
-              <p className="mt-1 text-[11px] text-slate-400">
-                {OWNER_PROFILE.location}
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-relaxed text-slate-200">
-            {OWNER_PROFILE.biography}
-          </p>
-          <div className="mt-4">
-            <p className="font-mono-hud text-[10px] tracking-[0.14em] text-[#B69AE8]">
-              CORE FOCUS
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {OWNER_PROFILE.coreFocus.map((item) => (
-                <span
-                  key={item}
-                  className="rounded border border-[#352B40] bg-slate-900/80 px-2 py-0.5 text-[11px]"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="mt-4 font-mono-hud text-[10px] text-slate-400">
-            LANGUAGES: {OWNER_PROFILE.languages.join(" · ")}
-          </p>
+          <AboutPanel />
         </ContentPanel>
 
         {/* District 02: Project District */}
@@ -399,38 +388,7 @@ export default function ZeusWorldPage() {
           title="ACHIEVEMENT HALL"
           onClose={handleResetView}
         >
-          <div className="grid grid-cols-2 gap-2.5">
-            {ACHIEVEMENTS.stats.map((s) => (
-              <div
-                key={s.label}
-                className="rounded border border-[#352B40] bg-slate-900/80 p-3 text-center"
-              >
-                <p className="font-mono-hud text-xl font-bold text-[#B69AE8]">
-                  {s.value}
-                </p>
-                <p className="text-[11px] text-slate-400">{s.label}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 font-mono-hud text-[10px] tracking-[0.14em] text-slate-400">
-            NAMED CERTIFICATIONS
-          </p>
-          <ul className="mt-2.5 space-y-2">
-            {ACHIEVEMENTS.certifications.map((c) => (
-              <li
-                key={c.title}
-                className="flex items-start gap-2.5 rounded border border-white/10 bg-slate-900/70 p-2.5 text-xs"
-              >
-                <Award className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f5b95b]" />
-                <div>
-                  <p className="font-medium text-[#eaf4ff]">{c.title}</p>
-                  <p className="font-mono-hud text-[10px] text-slate-400">
-                    {c.issuer} · {c.year}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <AchievementsPanel />
         </ContentPanel>
 
         {/* District 06: Research Observatory */}
@@ -440,48 +398,7 @@ export default function ZeusWorldPage() {
           title="RESEARCH OBSERVATORY"
           onClose={handleResetView}
         >
-          <h3 className="text-base font-bold leading-snug text-[#eaf4ff]">
-            {PUBLICATION.title}
-          </h3>
-          <div className="mt-3 space-y-1 font-mono-hud text-[11px] text-slate-400">
-            <p>{PUBLICATION.authors}</p>
-            <p>{PUBLICATION.venue}</p>
-            <p>{PUBLICATION.year}</p>
-            <p>DOI: {PUBLICATION.doi}</p>
-          </div>
-          <p className="mt-4 text-xs leading-relaxed text-slate-200">
-            {PUBLICATION.abstractSummary}
-          </p>
-          <div className="mt-5 flex gap-3">
-            {PUBLICATION.url && (
-              <a
-                href={PUBLICATION.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-[#B69AE8] px-3 py-2 font-mono-hud text-[10px] font-semibold text-slate-950"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                READ PUBLICATION
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={copyDoi}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded border border-[#352B40] bg-slate-900 px-3 py-2 font-mono-hud text-[10px] text-[#eaf4ff]"
-            >
-              {copiedDoi ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#B69AE8]" />
-                  COPIED
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  COPY DOI
-                </>
-              )}
-            </button>
-          </div>
+          <ResearchPanel copiedDoi={copiedDoi} onCopyDoi={copyDoi} />
         </ContentPanel>
 
         {/* District 07: Contact Port */}

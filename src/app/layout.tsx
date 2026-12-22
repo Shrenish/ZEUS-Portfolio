@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorantGaramond.variable} ${manrope.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen bg-[#09080D] font-sans text-[#EEE8F5] antialiased selection:bg-[#7952C7]/35 selection:text-[#EEE8F5]">
+      <body className="min-h-screen bg-[#080B0F] font-sans text-[#E9EDE8] antialiased selection:bg-[#00BFA6]/30 selection:text-[#E9EDE8]">
         {children}
       </body>
     </html>

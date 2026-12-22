@@ -34,16 +34,16 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
   return (
     <aside
       aria-label={title}
-      className={`fixed inset-x-2 bottom-2 top-20 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#352B40] bg-[#15111D]/96 p-5 shadow-2xl transition-all duration-300 sm:inset-x-auto sm:bottom-16 sm:top-20 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6 ${
+      className={`fixed inset-x-2 bottom-2 top-20 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#222D32] bg-[#141B20]/96 p-5 shadow-2xl transition-all duration-300 sm:inset-x-auto sm:bottom-16 sm:top-20 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6 ${
         side === "right" ? "sm:right-4" : "sm:left-4"
       }`}
     >
-      <div className="flex items-start justify-between border-b border-[#302044] pb-4">
+      <div className="flex items-start justify-between border-b border-[#222D32] pb-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.14em] text-[#B69AE8]">
+          <p className="font-mono text-xs tracking-[0.14em] text-[#00BFA6]">
             DISTRICT {code} {"//"}
           </p>
-          <h2 className="mt-1 font-serif text-[clamp(28px,2.4vw,36px)] font-semibold leading-tight tracking-tight text-[#EEE8F5]">
+          <h2 className="mt-1 font-serif text-[clamp(28px,2.4vw,36px)] font-semibold leading-tight tracking-tight text-[#E9EDE8]">
             {title}
           </h2>
         </div>
@@ -51,12 +51,12 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="rounded border border-transparent p-1.5 text-[#A79EAF] transition hover:border-[#7952C7] hover:bg-[#302044]/50 hover:text-[#EEE8F5] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B69AE8]"
+          className="rounded border border-transparent p-1.5 text-[#93A1A8] transition hover:border-[#00BFA6] hover:bg-[#222D32] hover:text-[#E9EDE8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00BFA6]"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-5 text-[16px] leading-relaxed text-[#EEE8F5]">
+      <div className="mt-5 text-[16px] leading-relaxed text-[#E9EDE8]">
         {children}
       </div>
     </aside>

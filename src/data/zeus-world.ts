@@ -24,7 +24,7 @@ export const OWNER_PROFILE = {
   name: "Shrenish Saravanan",
   role: "Software Developer | AI Engineer",
   location: "Chennai, Tamil Nadu, India",
-  profileImage: "/images/profile/profile-placeholder.png",
+  profileImage: "/images/profile.jpg",
   resumePdfPath: "/resume.pdf",
   biography:
     "Computer Science undergraduate building AI-enabled applications, backend systems and ML prototypes. Experienced in prompt engineering, software testing, UI/UX prototyping and workflow automation. Published co-author in healthcare machine learning.",

@@ -24,8 +24,8 @@ function createHotspotTexture(
   if (!ctx) return null;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = expanded ? "rgba(16, 25, 35, 0.94)" : "rgba(8, 14, 22, 0.86)";
-  ctx.strokeStyle = expanded ? "#D6A66A" : "#2A3540";
+  ctx.fillStyle = expanded ? "rgba(53, 18, 31, 0.94)" : "rgba(16, 13, 16, 0.90)";
+  ctx.strokeStyle = expanded ? "#B77C89" : "#651E32";
   ctx.lineWidth = expanded ? 2.5 : 1.5;
   ctx.beginPath();
   ctx.roundRect(8, 8, 624, expanded ? 110 : 76, 10);
@@ -33,20 +33,20 @@ function createHotspotTexture(
   ctx.stroke();
 
   ctx.font = "700 30px monospace";
-  ctx.fillStyle = expanded ? "#F5B95B" : "#D6A66A";
+  ctx.fillStyle = expanded ? "#F0E5DC" : "#B77C89";
   ctx.textBaseline = "middle";
   ctx.fillText(code, 24, 46);
 
-  ctx.fillStyle = expanded ? "rgba(214, 166, 106, 0.75)" : "rgba(167, 173, 176, 0.45)";
+  ctx.fillStyle = expanded ? "rgba(240, 229, 220, 0.65)" : "rgba(183, 124, 137, 0.45)";
   ctx.fillRect(72, 26, 2, 38);
 
   ctx.font = "600 33px sans-serif";
-  ctx.fillStyle = "#EAE6DC";
+  ctx.fillStyle = "#F0E5DC";
   ctx.fillText(name, 88, 46);
 
   if (expanded) {
     ctx.font = "400 23px sans-serif";
-    ctx.fillStyle = "#A7ADB0";
+    ctx.fillStyle = "#B77C89";
     ctx.fillText(shortLabel, 24, 92);
   }
 
@@ -104,9 +104,9 @@ function HotspotSprite({
       <mesh position={[0, -0.5, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 0.56, 6]} />
         <meshBasicMaterial
-          color={selected || hovered ? "#D6A66A" : "#858B8D"}
+          color={selected || hovered ? "#B77C89" : "#651E32"}
           transparent
-          opacity={dimmed ? 0.2 : 0.55}
+          opacity={dimmed ? 0.2 : 0.65}
         />
       </mesh>
     </group>

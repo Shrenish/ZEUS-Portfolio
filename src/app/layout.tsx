@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
+import { Cormorant_Garamond, IBM_Plex_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  weight: ["500", "600", "700"],
+  variable: "--font-cormorant-garamond",
 });
 
 const manrope = Manrope({
@@ -14,17 +13,18 @@ const manrope = Manrope({
   variable: "--font-manrope",
 });
 
-const geistMono = Geist_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
 });
 
 export const metadata: Metadata = {
-  title: "ZEUS — Nocturne Atlas | Shrenish Saravanan",
+  title: "ZEUS — Shrenish Saravanan | Software Developer & AI Engineer",
   description:
-    "An architecture of ideas. A world of possibilities. Interactive 3D architectural portfolio of Shrenish Saravanan, Software Developer & AI Engineer.",
+    "Interactive 3D architectural portfolio of Shrenish Saravanan, Software Developer & AI Engineer.",
   openGraph: {
-    title: "ZEUS — Nocturne Atlas | Shrenish Saravanan",
+    title: "ZEUS — Shrenish Saravanan | Software Developer & AI Engineer",
     description:
       "Persistent interactive architectural miniature world portfolio featuring seven unique districts.",
     type: "website",
@@ -39,9 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${manrope.variable} ${geistMono.variable}`}
+      className={`${cormorantGaramond.variable} ${manrope.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen bg-[#080E16] font-sans text-[#EAE6DC] antialiased selection:bg-[#D6A66A]/25 selection:text-[#EAE6DC]">
+      <body className="min-h-screen bg-[#100D10] font-sans text-[#F0E5DC] antialiased selection:bg-[#651E32]/40 selection:text-[#F0E5DC]">
         {children}
       </body>
     </html>

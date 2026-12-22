@@ -26,12 +26,15 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
           <button
             type="button"
             onClick={onResetView}
-            className="text-left font-mono-hud text-sm font-semibold tracking-[0.18em] text-[#EAE6DC] transition hover:text-[#D6A66A]"
+            className="text-left font-serif text-lg tracking-wide text-[#EAE6DC] transition hover:text-[#D6A66A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D6A66A]"
           >
-            ZEUS <span className="text-[#D6A66A]">{"//"}</span> SHRENISH SARAVANAN
+            ZEUS <span className="font-mono text-xs text-[#D6A66A]">{"//"}</span>{" "}
+            <span className="font-mono text-xs font-medium tracking-[0.18em]">
+              SHRENISH SARAVANAN
+            </span>
           </button>
-          <span className="hidden font-mono-hud text-[10px] tracking-[0.12em] text-[#858B8D] xl:inline">
-            SOFTWARE DEVELOPER | AI ENGINEER
+          <span className="hidden rounded border border-[#2A3540] bg-[#101923] px-2 py-0.5 font-mono text-[9px] tracking-[0.18em] text-[#D6A66A] xl:inline">
+            NOCTURNE ATLAS
           </span>
         </div>
 

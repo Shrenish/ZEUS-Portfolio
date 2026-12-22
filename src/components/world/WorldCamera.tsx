@@ -30,11 +30,11 @@ const VIEWPOINT_PRESETS: Record<
   CameraViewpoint,
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  aerial: { pos: [6, 13.5, 29], target: [0, 0.4, 0] },
-  front: { pos: [0, 10, 30], target: [0, 0.5, 0] },
-  rear: { pos: [0, 11, -30], target: [0, 0.5, 0] },
-  left: { pos: [-28, 11, 2], target: [0, 0.5, 0] },
-  right: { pos: [28, 11, 2], target: [0, 0.5, 0] },
+  aerial: { pos: [8, 17, 32], target: [0, 0.6, 0] },
+  front: { pos: [0, 12, 34], target: [0, 0.5, 0] },
+  rear: { pos: [0, 13, -34], target: [0, 0.5, 0] },
+  left: { pos: [-32, 13, 2], target: [0, 0.5, 0] },
+  right: { pos: [32, 13, 2], target: [0, 0.5, 0] },
   closeup: { pos: [4, 7.5, 14], target: [0, 1.0, 0] },
 };
 
@@ -47,7 +47,7 @@ export function WorldCamera({
   resetSignal,
   onZoomChange,
 }: WorldCameraProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const desiredPos = useRef(new THREE.Vector3(...VIEWPOINT_PRESETS.aerial.pos));
   const desiredTarget = useRef(
@@ -55,9 +55,13 @@ export function WorldCamera({
   );
   const transitioning = useRef(false);
 
-  // Sync camera target & position on viewpoint, district, zoom, or reset changes
+  // Sync camera target & position on viewpoint, district, zoom, aspect, or reset changes
   useEffect(() => {
     const preset = VIEWPOINT_PRESETS[viewpoint];
+    const aspect = size.width / Math.max(size.height, 1);
+    const responsiveScale = aspect < 1 ? Math.min(1.75, 1.18 / Math.max(aspect, 0.52)) : 1;
+    const effectiveZoom = Math.max(zoom, 0.7);
+
     const spec = selectedDistrict
       ? DISTRICTS.find((d) => d.id === selectedDistrict)
       : null;
@@ -66,28 +70,30 @@ export function WorldCamera({
       desiredPos.current.set(...spec.cameraPosition);
       desiredTarget.current.set(...spec.cameraTarget);
     } else if (spec) {
-      // Modest focus preserving full-island overview
-      desiredPos.current.set(
-        preset.pos[0] / Math.max(zoom, 0.7),
-        preset.pos[1] / Math.max(zoom, 0.7),
-        preset.pos[2] / Math.max(zoom, 0.7)
+      // Smoothly frame the selected district while preserving island context
+      const basePos = new THREE.Vector3(
+        (preset.pos[0] * responsiveScale) / effectiveZoom,
+        (preset.pos[1] * responsiveScale) / effectiveZoom,
+        (preset.pos[2] * responsiveScale) / effectiveZoom
       );
+      const focusPos = new THREE.Vector3(...spec.cameraPosition);
+      desiredPos.current.copy(basePos.lerp(focusPos, 0.55));
       desiredTarget.current.set(
-        spec.cameraTarget[0] * 0.25,
-        0.5,
-        spec.cameraTarget[2] * 0.25
+        spec.cameraTarget[0] * 0.65,
+        spec.cameraTarget[1] * 0.65,
+        spec.cameraTarget[2] * 0.65
       );
     } else {
       desiredPos.current.set(
-        preset.pos[0] / Math.max(zoom, 0.7),
-        preset.pos[1] / Math.max(zoom, 0.7),
-        preset.pos[2] / Math.max(zoom, 0.7)
+        (preset.pos[0] * responsiveScale) / effectiveZoom,
+        (preset.pos[1] * responsiveScale) / effectiveZoom,
+        (preset.pos[2] * responsiveScale) / effectiveZoom
       );
       desiredTarget.current.set(...preset.target);
     }
 
     transitioning.current = true;
-  }, [selectedDistrict, viewpoint, orbitFocus, zoom, resetSignal]);
+  }, [selectedDistrict, viewpoint, orbitFocus, zoom, resetSignal, size.width, size.height]);
 
   // Smooth interpolation that yields back to OrbitControls once settled
   useFrame((_, delta) => {

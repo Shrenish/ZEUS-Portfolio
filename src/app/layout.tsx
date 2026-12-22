@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
 });
 
 const geistMono = Geist_Mono({
@@ -13,11 +20,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shrenish Saravanan | Software Developer & AI Engineer",
+  title: "ZEUS — Nocturne Atlas | Shrenish Saravanan",
   description:
-    "Explore the portfolio of Shrenish Saravanan, a software developer and AI engineer building AI-enabled applications, backend systems, and practical software experiences.",
+    "An architecture of ideas. A world of possibilities. Interactive 3D architectural portfolio of Shrenish Saravanan, Software Developer & AI Engineer.",
   openGraph: {
-    title: "Shrenish Saravanan | Software Developer & AI Engineer",
+    title: "ZEUS — Nocturne Atlas | Shrenish Saravanan",
     description:
       "Persistent interactive architectural miniature world portfolio featuring seven unique districts.",
     type: "website",
@@ -30,8 +37,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen bg-[#080e18] text-[#e9f0f5] antialiased selection:bg-[#51ddf2]/25 selection:text-[#e9f0f5]">
+    <html
+      lang="en"
+      className={`${instrumentSerif.variable} ${manrope.variable} ${geistMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#080E16] font-sans text-[#EAE6DC] antialiased selection:bg-[#D6A66A]/25 selection:text-[#EAE6DC]">
         {children}
       </body>
     </html>

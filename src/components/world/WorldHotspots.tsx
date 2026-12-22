@@ -57,11 +57,13 @@ function HotspotSprite({
   district,
   selected,
   hovered,
+  dimmed = false,
   onSelect,
 }: {
   district: DistrictSpec;
   selected: boolean;
   hovered: boolean;
+  dimmed?: boolean;
   onSelect: (id: DistrictId) => void;
 }) {
   const expanded = selected || hovered;
@@ -89,14 +91,19 @@ function HotspotSprite({
           onSelect(district.id);
         }}
       >
-        <spriteMaterial map={texture} transparent depthTest={false} />
+        <spriteMaterial
+          map={texture}
+          transparent
+          opacity={dimmed ? 0.35 : 1}
+          depthTest={false}
+        />
       </sprite>
       <mesh position={[0, -0.5, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 0.56, 6]} />
         <meshBasicMaterial
           color={selected || hovered ? "#D6A66A" : "#858B8D"}
           transparent
-          opacity={0.55}
+          opacity={dimmed ? 0.2 : 0.55}
         />
       </mesh>
     </group>
@@ -116,6 +123,7 @@ export function WorldHotspots({
           district={d}
           selected={selectedDistrict === d.id}
           hovered={hoveredDistrict === d.id}
+          dimmed={Boolean(selectedDistrict && selectedDistrict !== d.id && hoveredDistrict !== d.id)}
           onSelect={onSelectDistrict}
         />
       ))}

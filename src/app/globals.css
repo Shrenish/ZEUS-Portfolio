@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "../styles/zeus-theme.css";
 
+@theme inline {
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 :root {
   /* World Palette */
   --ocean-deep: #071321;
@@ -13,26 +19,26 @@
   --coastal-road: #303a43;
   --bridge-edge: #536d7f;
 
-  /* UI Palette */
-  --bg: #080e18;
-  --glass-panel: rgba(10, 20, 34, 0.88);
-  --elevated-surface: #101e2d;
-  --border: rgba(104, 174, 205, 0.25);
-  --active-cyan: #51ddf2;
-  --cyan-glow: rgba(64, 217, 242, 0.35);
+  /* Nocturne Atlas UI Palette */
+  --bg: var(--zeus-bg);
+  --glass-panel: rgba(16, 25, 35, 0.94);
+  --elevated-surface: var(--zeus-surface-elevated);
+  --border: var(--zeus-border);
+  --active-cyan: var(--zeus-cyan);
+  --cyan-glow: rgba(56, 224, 255, 0.25);
   --violet-accent: #8a88e8;
-  --main-text: #e9f0f5;
-  --secondary-text: #9aabb9;
-  --muted-text: #677c8d;
-  --amber: #e5a85f;
+  --main-text: var(--zeus-text);
+  --secondary-text: var(--zeus-text-secondary);
+  --muted-text: var(--zeus-text-muted);
+  --amber: var(--zeus-accent);
 }
 
 html,
 body {
   height: 100%;
-  background-color: var(--bg);
-  color: var(--main-text);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--zeus-bg);
+  color: var(--zeus-text);
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }

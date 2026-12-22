@@ -34,16 +34,16 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
   return (
     <aside
       aria-label={title}
-      className={`glass-panel fixed bottom-20 top-20 z-40 w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg p-6 ${
+      className={`fixed bottom-16 top-20 z-40 w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg border border-[#2A3540] bg-[#101923]/95 p-6 shadow-2xl transition-all duration-300 ${
         side === "right" ? "right-4" : "left-4"
       }`}
     >
-      <div className="flex items-start justify-between border-b border-cyan-400/20 pb-3">
+      <div className="flex items-start justify-between border-b border-[#2A3540] pb-4">
         <div>
-          <p className="font-mono-hud text-[10px] tracking-[0.18em] text-[#38e0ff]">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-[#D6A66A]">
             DISTRICT {code} {"//"}
           </p>
-          <h2 className="mt-0.5 text-lg font-bold tracking-wide text-[#eaf4ff]">
+          <h2 className="mt-1 font-serif text-2xl tracking-tight text-[#EAE6DC]">
             {title}
           </h2>
         </div>
@@ -51,12 +51,12 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="rounded p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+          className="rounded border border-transparent p-1.5 text-[#A7ADB0] transition hover:border-[#2A3540] hover:bg-[#18232E] hover:text-[#EAE6DC] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D6A66A]"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-5">{children}</div>
     </aside>
   );
 };

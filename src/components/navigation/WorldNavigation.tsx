@@ -29,7 +29,7 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
             className="text-left font-serif text-[25px] leading-none tracking-wide text-[#EAE6DC] transition hover:text-[#D6A66A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D6A66A]"
           >
             ZEUS <span className="font-mono text-xs text-[#D6A66A]">{"//"}</span>{" "}
-            <span className="font-mono text-[14px] font-medium tracking-[0.08em]">
+            <span className="font-sans text-[14px] font-semibold tracking-[0.06em]">
               SHRENISH SARAVANAN
             </span>
           </button>
@@ -39,7 +39,7 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
         </div>
 
         <nav aria-label="Primary" className="flex items-center gap-2.5 sm:gap-5">
-          <div className="hidden items-center gap-5 font-sans text-[14px] font-medium tracking-[0.06em] lg:flex">
+          <div className="hidden items-center gap-5 font-sans text-[14px] font-semibold tracking-[0.04em] lg:flex">
             {NAV_ROUTES.map((route) => (
               <button
                 key={route}

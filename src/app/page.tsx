@@ -227,7 +227,7 @@ export default function ZeusWorldPage() {
             onClick={() => setShowSettings((prev) => !prev)}
             aria-expanded={showSettings}
             aria-label="Open environment settings"
-            className="hud-pill inline-flex items-center gap-2 rounded-lg border border-[#352B40] bg-[#15111D]/92 px-3 py-1.5 font-mono text-xs tracking-wider text-[#A79EAF] transition hover:border-[#7952C7] hover:text-[#EEE8F5]"
+            className="zeus-translucent-surface inline-flex items-center gap-2 rounded-lg border border-[#222D32] px-3 py-1.5 font-mono text-xs tracking-wider text-[#93A1A8] transition hover:-translate-y-0.5 hover:text-[#E9EDE8] active:translate-y-0"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#B69AE8]" />
             <span>SETTINGS</span>
@@ -299,7 +299,7 @@ export default function ZeusWorldPage() {
         {!selectedDistrict && (
           <aside
             aria-label="World Districts Legend"
-            className="fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#352B40] bg-[#15111D]/92 p-4 shadow-xl backdrop-blur-md lg:block"
+            className="zeus-translucent-surface fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#222D32] p-4 shadow-xl lg:block"
           >
             <p className="mb-3 px-2 font-mono text-[13px] font-semibold tracking-[0.1em] text-[#7952C7]">
               WORLD DISTRICTS
@@ -464,7 +464,7 @@ export default function ZeusWorldPage() {
       </button>
 
       {/* Bottom-Right Camera Controls */}
-      <div className="hud-pill fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-md px-3 py-2 font-mono text-xs">
+      <div className="zeus-translucent-surface fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-md border border-[#222D32] px-3 py-2 font-mono text-xs">
         <button
           type="button"
           onClick={() =>

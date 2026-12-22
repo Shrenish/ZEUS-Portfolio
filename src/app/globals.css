@@ -119,6 +119,28 @@ body {
   background-color: #00bfa6;
 }
 
+/* Intelligent translucent surface: quiet when idle, prominent on hover/focus */
+.zeus-translucent-surface {
+  background-color: rgba(20, 27, 32, 0.7);
+  backdrop-filter: blur(14px);
+  transition: background-color 240ms ease-out, border-color 240ms ease-out;
+}
+
+.zeus-translucent-surface:hover,
+.zeus-translucent-surface:focus-within {
+  background-color: rgba(20, 27, 32, 0.95);
+  border-color: rgba(0, 191, 166, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zeus-translucent-surface,
+  .pin-pulse,
+  .auto-orbit {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pin-pulse,
   .auto-orbit {

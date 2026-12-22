@@ -269,9 +269,9 @@ export default function ZeusWorldPage() {
         {!selectedDistrict && (
           <aside
             aria-label="World Districts Legend"
-            className="fixed left-4 top-24 z-30 hidden w-60 rounded-lg border border-cyan-400/25 bg-slate-950/65 p-3 backdrop-blur-md lg:block"
+            className="fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#2A3540] bg-[#101923]/92 p-4 shadow-xl backdrop-blur-md lg:block"
           >
-            <p className="mb-2 px-2 font-mono-hud text-[9px] font-semibold tracking-[0.18em] text-[#38e0ff]">
+            <p className="mb-3 px-2 font-mono text-xs font-semibold tracking-[0.14em] text-[#D6A66A]">
               WORLD DISTRICTS
             </p>
             <div className="space-y-1">
@@ -282,9 +282,9 @@ export default function ZeusWorldPage() {
                   onClick={() => handleSelectDistrict(d.id)}
                   onMouseEnter={() => setHoveredDistrict(d.id)}
                   onMouseLeave={() => setHoveredDistrict(null)}
-                  className={`flex w-full items-center gap-2.5 rounded px-2.5 py-1.5 text-left font-mono-hud text-[10px] transition ${
+                  className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-sm transition ${
                     hoveredDistrict === d.id
-                      ? "bg-[#38e0ff]/15 text-[#38e0ff]"
+                      ? "bg-[#D6A66A]/15 text-[#EAE6DC]"
                       : "text-slate-200 hover:bg-white/5 hover:text-[#38e0ff]"
                   }`}
                 >
@@ -547,7 +547,7 @@ export default function ZeusWorldPage() {
       </button>
 
       {/* Bottom-Right Camera Controls */}
-      <div className="hud-pill fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-md px-2 py-1.5 font-mono-hud text-[10px]">
+      <div className="hud-pill fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-md px-3 py-2 font-mono text-xs">
         <button
           type="button"
           onClick={() =>

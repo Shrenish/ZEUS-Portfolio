@@ -85,7 +85,7 @@ function HotspotSprite({
   return (
     <group position={district.hotspotPosition}>
       <sprite
-        scale={[3.35, 0.84, 1]}
+        scale={[4.4, 1.15, 1]}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(district.id);

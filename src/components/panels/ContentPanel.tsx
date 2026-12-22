@@ -34,8 +34,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
   return (
     <aside
       aria-label={title}
-      className={`fixed bottom-16 top-20 z-40 w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg border border-[#2A3540] bg-[#101923]/95 p-6 shadow-2xl transition-all duration-300 ${
-        side === "right" ? "right-4" : "left-4"
+      className={`fixed inset-x-2 bottom-2 top-20 z-40 overflow-y-auto overscroll-contain rounded-lg border border-[#2A3540] bg-[#101923]/95 p-5 shadow-2xl transition-all duration-300 sm:inset-x-auto sm:bottom-16 sm:top-20 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6 ${
+        side === "right" ? "sm:right-4" : "sm:left-4"
       }`}
     >
       <div className="flex items-start justify-between border-b border-[#2A3540] pb-4">

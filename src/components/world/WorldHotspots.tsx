@@ -28,23 +28,23 @@ function createHotspotTexture(
   ctx.strokeStyle = expanded ? "#D6A66A" : "#2A3540";
   ctx.lineWidth = expanded ? 2.5 : 1.5;
   ctx.beginPath();
-  ctx.roundRect(12, 10, 488, expanded ? 104 : 72, 10);
+  ctx.roundRect(8, 8, 496, expanded ? 110 : 76, 10);
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = "700 28px monospace";
+  ctx.font = "700 32px monospace";
   ctx.fillStyle = expanded ? "#F5B95B" : "#D6A66A";
   ctx.textBaseline = "middle";
-  ctx.fillText(code, 30, 46);
+  ctx.fillText(code, 24, 46);
 
-  ctx.font = "600 29px sans-serif";
+  ctx.font = "600 34px sans-serif";
   ctx.fillStyle = "#EAE6DC";
-  ctx.fillText(name, 82, 46);
+  ctx.fillText(name, 80, 46);
 
   if (expanded) {
-    ctx.font = "400 20px sans-serif";
+    ctx.font = "400 23px sans-serif";
     ctx.fillStyle = "#A7ADB0";
-    ctx.fillText(shortLabel, 30, 88);
+    ctx.fillText(shortLabel, 24, 92);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -85,7 +85,7 @@ function HotspotSprite({
   return (
     <group position={district.hotspotPosition}>
       <sprite
-        scale={[5.4, 1.4, 1]}
+        scale={[6.4, 1.65, 1]}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(district.id);

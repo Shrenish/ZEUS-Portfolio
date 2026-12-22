@@ -187,11 +187,11 @@ export default function ZeusWorldPage() {
       <main className="relative h-full w-full overflow-hidden pt-16">
         {!mounted ? (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#080E16]">
-            <p className="font-mono-hud text-sm font-semibold tracking-[0.28em] text-[#EAE6DC]">
+            <p className="font-mono-hud text-sm font-semibold tracking-[0.28em] text-[#EEE8F5]">
               ZEUS
             </p>
             <div className="mt-3 h-0.5 w-16 overflow-hidden rounded bg-[#18232E]">
-              <div className="h-full w-1/2 animate-pulse bg-[#D6A66A]" />
+              <div className="h-full w-1/2 animate-pulse bg-[#7952C7]" />
             </div>
           </div>
         ) : webglAvailable ? (
@@ -228,10 +228,10 @@ export default function ZeusWorldPage() {
           onClick={toggleAmbientSound}
           aria-pressed={soundEnabled}
           aria-label={soundEnabled ? "Mute ambient ocean sound" : "Enable ambient ocean sound"}
-          className="hud-pill fixed right-4 top-20 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-[#A7ADB0] transition hover:border-[#D6A66A] hover:text-[#EAE6DC]"
+          className="hud-pill fixed right-4 top-20 z-30 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono-hud text-[10px] tracking-wider text-[#A79EAF] transition hover:border-[#7952C7] hover:text-[#EEE8F5]"
         >
           {soundEnabled ? (
-            <Volume2 className="h-3.5 w-3.5 text-[#D6A66A]" />
+            <Volume2 className="h-3.5 w-3.5 text-[#7952C7]" />
           ) : (
             <VolumeX className="h-3.5 w-3.5" />
           )}
@@ -255,8 +255,8 @@ export default function ZeusWorldPage() {
                 aria-pressed={quality === level}
                 className={`rounded px-1.5 py-0.5 uppercase tracking-wider transition ${
                   quality === level
-                    ? "bg-[#D6A66A]/20 text-[#D6A66A]"
-                    : "text-[#858B8D] hover:text-[#EAE6DC]"
+                    ? "bg-[#7952C7]/20 text-[#7952C7]"
+                    : "text-[#858B8D] hover:text-[#EEE8F5]"
                 }`}
               >
                 {level === "medium" ? "MED" : level}
@@ -269,9 +269,9 @@ export default function ZeusWorldPage() {
         {!selectedDistrict && (
           <aside
             aria-label="World Districts Legend"
-            className="fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#2A3540] bg-[#101923]/92 p-4 shadow-xl backdrop-blur-md lg:block"
+            className="fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#352B40] bg-[#15111D]/92 p-4 shadow-xl backdrop-blur-md lg:block"
           >
-            <p className="mb-3 px-2 font-mono text-[13px] font-semibold tracking-[0.1em] text-[#D6A66A]">
+            <p className="mb-3 px-2 font-mono text-[13px] font-semibold tracking-[0.1em] text-[#7952C7]">
               WORLD DISTRICTS
             </p>
             <div className="space-y-1">
@@ -284,11 +284,11 @@ export default function ZeusWorldPage() {
                   onMouseLeave={() => setHoveredDistrict(null)}
                   className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-[15px] transition ${
                     hoveredDistrict === d.id
-                      ? "bg-[#D6A66A]/15 text-[#EAE6DC]"
-                      : "text-slate-200 hover:bg-white/5 hover:text-[#38e0ff]"
+                      ? "bg-[#7952C7]/15 text-[#EEE8F5]"
+                      : "text-slate-200 hover:bg-white/5 hover:text-[#B69AE8]"
                   }`}
                 >
-                  <span className="text-[9px] text-[#38e0ff]">{d.code}</span>
+                  <span className="text-[9px] text-[#B69AE8]">{d.code}</span>
                   <span className="truncate">{d.name}</span>
                 </button>
               ))}
@@ -300,7 +300,7 @@ export default function ZeusWorldPage() {
           <button
             type="button"
             onClick={handleResetView}
-            className="hud-pill fixed left-4 top-20 z-30 inline-flex items-center gap-2 rounded px-3 py-1.5 font-mono-hud text-[10px] tracking-[0.12em] text-[#eaf4ff] transition hover:border-[#38e0ff] hover:text-[#38e0ff]"
+            className="hud-pill fixed left-4 top-20 z-30 inline-flex items-center gap-2 rounded px-3 py-1.5 font-mono-hud text-[10px] tracking-[0.12em] text-[#eaf4ff] transition hover:border-[#B69AE8] hover:text-[#B69AE8]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             WORLD OVERVIEW
@@ -316,7 +316,7 @@ export default function ZeusWorldPage() {
           onClose={handleResetView}
         >
           <div className="flex items-center gap-4">
-            <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded border border-cyan-400/35 bg-slate-900">
+            <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded border border-[#352B40] bg-slate-900">
               <Image
                 src={OWNER_PROFILE.profileImage}
                 alt={`${OWNER_PROFILE.name} portrait placeholder`}
@@ -328,7 +328,7 @@ export default function ZeusWorldPage() {
               <h3 className="text-sm font-bold text-[#eaf4ff]">
                 {OWNER_PROFILE.name}
               </h3>
-              <p className="mt-0.5 font-mono-hud text-[10px] text-[#38e0ff]">
+              <p className="mt-0.5 font-mono-hud text-[10px] text-[#B69AE8]">
                 {OWNER_PROFILE.role}
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
@@ -340,14 +340,14 @@ export default function ZeusWorldPage() {
             {OWNER_PROFILE.biography}
           </p>
           <div className="mt-4">
-            <p className="font-mono-hud text-[10px] tracking-[0.14em] text-[#38e0ff]">
+            <p className="font-mono-hud text-[10px] tracking-[0.14em] text-[#B69AE8]">
               CORE FOCUS
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {OWNER_PROFILE.coreFocus.map((item) => (
                 <span
                   key={item}
-                  className="rounded border border-cyan-400/20 bg-slate-900/80 px-2 py-0.5 text-[11px]"
+                  className="rounded border border-[#352B40] bg-slate-900/80 px-2 py-0.5 text-[11px]"
                 >
                   {item}
                 </span>
@@ -403,9 +403,9 @@ export default function ZeusWorldPage() {
             {ACHIEVEMENTS.stats.map((s) => (
               <div
                 key={s.label}
-                className="rounded border border-cyan-400/20 bg-slate-900/80 p-3 text-center"
+                className="rounded border border-[#352B40] bg-slate-900/80 p-3 text-center"
               >
-                <p className="font-mono-hud text-xl font-bold text-[#38e0ff]">
+                <p className="font-mono-hud text-xl font-bold text-[#B69AE8]">
                   {s.value}
                 </p>
                 <p className="text-[11px] text-slate-400">{s.label}</p>
@@ -458,7 +458,7 @@ export default function ZeusWorldPage() {
                 href={PUBLICATION.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-[#38e0ff] px-3 py-2 font-mono-hud text-[10px] font-semibold text-slate-950"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-[#B69AE8] px-3 py-2 font-mono-hud text-[10px] font-semibold text-slate-950"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 READ PUBLICATION
@@ -467,11 +467,11 @@ export default function ZeusWorldPage() {
             <button
               type="button"
               onClick={copyDoi}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded border border-cyan-400/30 bg-slate-900 px-3 py-2 font-mono-hud text-[10px] text-[#eaf4ff]"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded border border-[#352B40] bg-slate-900 px-3 py-2 font-mono-hud text-[10px] text-[#eaf4ff]"
             >
               {copiedDoi ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#38e0ff]" />
+                  <Check className="h-3.5 w-3.5 text-[#B69AE8]" />
                   COPIED
                 </>
               ) : (
@@ -498,7 +498,7 @@ export default function ZeusWorldPage() {
         {showMobileLegend && (
           <div className="glass-panel fixed inset-x-4 bottom-20 z-50 rounded-lg p-4 lg:hidden">
             <div className="mb-3 flex items-center justify-between">
-              <p className="font-mono-hud text-[10px] tracking-[0.16em] text-[#38e0ff]">
+              <p className="font-mono-hud text-[10px] tracking-[0.16em] text-[#B69AE8]">
                 WORLD DISTRICTS (01–07)
               </p>
               <button
@@ -515,7 +515,7 @@ export default function ZeusWorldPage() {
                   key={d.id}
                   type="button"
                   onClick={() => handleSelectDistrict(d.id)}
-                  className="flex items-center justify-between rounded border border-white/10 bg-slate-900/70 px-3 py-2 text-left font-mono-hud text-[10px] text-[#eaf4ff] hover:border-[#38e0ff]"
+                  className="flex items-center justify-between rounded border border-white/10 bg-slate-900/70 px-3 py-2 text-left font-mono-hud text-[10px] text-[#eaf4ff] hover:border-[#B69AE8]"
                 >
                   <span>
                     {d.code} {d.name}
@@ -536,7 +536,7 @@ export default function ZeusWorldPage() {
         onClick={() => setShowMobileLegend((v) => !v)}
         className="hud-pill fixed bottom-4 left-4 z-40 rounded-md px-3.5 py-2 text-left"
       >
-        <p className="font-mono-hud text-[11px] font-semibold tracking-[0.08em] text-[#38e0ff]">
+        <p className="font-mono-hud text-[11px] font-semibold tracking-[0.08em] text-[#B69AE8]">
           {currentDistrict
             ? `WORLD DISTRICTS > DISTRICT ${currentDistrict.code} ${currentDistrict.name}`
             : "01–07 WORLD DISTRICTS"}
@@ -554,7 +554,7 @@ export default function ZeusWorldPage() {
             setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))
           }
           aria-label="Zoom out"
-          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#38e0ff]"
+          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -567,7 +567,7 @@ export default function ZeusWorldPage() {
             setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))
           }
           aria-label="Zoom in"
-          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#38e0ff]"
+          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -577,7 +577,7 @@ export default function ZeusWorldPage() {
         <button
           type="button"
           onClick={handleResetView}
-          className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-[#38e0ff]"
+          className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
         >
           <RotateCcw className="h-3 w-3" />
           <span className="hidden sm:inline">RESET VIEW</span>
@@ -590,7 +590,7 @@ export default function ZeusWorldPage() {
             aria-pressed={orbitFocus}
             className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
               orbitFocus
-                ? "bg-[#38e0ff]/15 text-[#38e0ff]"
+                ? "bg-[#B69AE8]/15 text-[#B69AE8]"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -605,7 +605,7 @@ export default function ZeusWorldPage() {
           aria-pressed={autoRotate}
           className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
             autoRotate
-              ? "bg-[#38e0ff]/15 text-[#38e0ff]"
+              ? "bg-[#B69AE8]/15 text-[#B69AE8]"
               : "text-slate-400 hover:text-white"
           }`}
         >
@@ -628,7 +628,7 @@ export default function ZeusWorldPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2 text-[#38e0ff]">
+              <div className="flex items-center gap-2 text-[#B69AE8]">
                 <FileText className="h-5 w-5" />
                 <h2 className="font-mono-hud text-xs font-semibold tracking-[0.14em]">
                   RESUME {"//"} {OWNER_PROFILE.name.toUpperCase()}

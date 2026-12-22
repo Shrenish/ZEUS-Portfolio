@@ -34,12 +34,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
   return (
     <aside
       aria-label={title}
-      style={{
-        backgroundImage:
-          "radial-gradient(circle at 85% 0%, rgba(121, 82, 199, 0.22), transparent 55%), linear-gradient(to right, rgba(238, 232, 245, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(238, 232, 245, 0.03) 1px, transparent 1px)",
-        backgroundSize: "100% 100%, 28px 28px, 28px 28px",
-      }}
-      className={`fixed inset-x-2 bottom-2 top-20 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#302044] bg-[#09080D]/96 p-5 shadow-2xl transition-all duration-300 sm:inset-x-auto sm:bottom-16 sm:top-20 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6 ${
+      className={`fixed inset-x-2 bottom-2 top-20 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#352B40] bg-[#15111D]/96 p-5 shadow-2xl transition-all duration-300 sm:inset-x-auto sm:bottom-16 sm:top-20 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6 ${
         side === "right" ? "sm:right-4" : "sm:left-4"
       }`}
     >

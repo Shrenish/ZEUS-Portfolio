@@ -271,7 +271,7 @@ export default function ZeusWorldPage() {
             aria-label="World Districts Legend"
             className="fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#2A3540] bg-[#101923]/92 p-4 shadow-xl backdrop-blur-md lg:block"
           >
-            <p className="mb-3 px-2 font-mono text-xs font-semibold tracking-[0.14em] text-[#D6A66A]">
+            <p className="mb-3 px-2 font-mono text-[13px] font-semibold tracking-[0.1em] text-[#D6A66A]">
               WORLD DISTRICTS
             </p>
             <div className="space-y-1">
@@ -282,7 +282,7 @@ export default function ZeusWorldPage() {
                   onClick={() => handleSelectDistrict(d.id)}
                   onMouseEnter={() => setHoveredDistrict(d.id)}
                   onMouseLeave={() => setHoveredDistrict(null)}
-                  className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-sm transition ${
+                  className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-[15px] transition ${
                     hoveredDistrict === d.id
                       ? "bg-[#D6A66A]/15 text-[#EAE6DC]"
                       : "text-slate-200 hover:bg-white/5 hover:text-[#38e0ff]"

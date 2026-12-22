@@ -40,10 +40,10 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
     >
       <div className="flex items-start justify-between border-b border-[#2A3540] pb-4">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-[#D6A66A]">
+          <p className="font-mono text-xs tracking-[0.22em] text-[#D6A66A]">
             DISTRICT {code} {"//"}
           </p>
-          <h2 className="mt-1 font-serif text-2xl tracking-tight text-[#EAE6DC]">
+          <h2 className="mt-1 font-serif text-3xl leading-tight tracking-tight text-[#EAE6DC] sm:text-[2rem]">
             {title}
           </h2>
         </div>
@@ -56,7 +56,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
           <X className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-5">{children}</div>
+      <div className="mt-5 text-[15px] leading-relaxed">{children}</div>
     </aside>
   );
 };

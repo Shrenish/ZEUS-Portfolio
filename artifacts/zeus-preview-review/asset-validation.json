@@ -1,0 +1,91 @@
+{
+  "island-base.glb": {
+    "preview_bytes": 2683920,
+    "production_bytes": 2683920,
+    "objects": 215,
+    "meshes": 214,
+    "polygons": 48320,
+    "hotspots": []
+  },
+  "district-01-central.glb": {
+    "preview_bytes": 568580,
+    "production_bytes": 568580,
+    "objects": 45,
+    "meshes": 44,
+    "polygons": 8750,
+    "hotspots": [
+      "hotspot_district_01"
+    ]
+  },
+  "district-02-projects.glb": {
+    "preview_bytes": 531100,
+    "production_bytes": 531100,
+    "objects": 40,
+    "meshes": 36,
+    "polygons": 10480,
+    "hotspots": [
+      "hotspot_aura",
+      "hotspot_convox",
+      "hotspot_scientific_calculator",
+      "hotspot_spam_manager"
+    ]
+  },
+  "district-03-workshop.glb": {
+    "preview_bytes": 297616,
+    "production_bytes": 297616,
+    "objects": 25,
+    "meshes": 24,
+    "polygons": 4160,
+    "hotspots": [
+      "hotspot_district_03"
+    ]
+  },
+  "district-04-career.glb": {
+    "preview_bytes": 319400,
+    "production_bytes": 319400,
+    "objects": 57,
+    "meshes": 56,
+    "polygons": 4288,
+    "hotspots": [
+      "hotspot_district_04"
+    ]
+  },
+  "district-05-achievements.glb": {
+    "preview_bytes": 344152,
+    "production_bytes": 344152,
+    "objects": 35,
+    "meshes": 34,
+    "polygons": 5172,
+    "hotspots": [
+      "hotspot_district_05"
+    ]
+  },
+  "district-06-observatory.glb": {
+    "preview_bytes": 299104,
+    "production_bytes": 299104,
+    "objects": 20,
+    "meshes": 19,
+    "polygons": 5700,
+    "hotspots": [
+      "hotspot_district_06"
+    ]
+  },
+  "district-07-contact.glb": {
+    "preview_bytes": 456204,
+    "production_bytes": 456204,
+    "objects": 35,
+    "meshes": 34,
+    "polygons": 7444,
+    "hotspots": [
+      "hotspot_district_07"
+    ]
+  },
+  "props-amenities.glb": {
+    "preview_bytes": 452696,
+    "production_bytes": 453836,
+    "objects": 75,
+    "meshes": 75,
+    "polygons": 7940,
+    "hotspots": []
+  }
+}

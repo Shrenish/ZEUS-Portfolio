@@ -1,0 +1,234 @@
+{
+  "island-base.glb": {
+    "production": {
+      "bytes": 2683920,
+      "objects": 215,
+      "meshes": 214,
+      "vertices": 79893,
+      "edges": 110398,
+      "polygons": 48320,
+      "hotspots": []
+    },
+    "preview": {
+      "bytes": 2683920,
+      "objects": 215,
+      "meshes": 214,
+      "vertices": 79893,
+      "edges": 110398,
+      "polygons": 48320,
+      "hotspots": []
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-01-central.glb": {
+    "production": {
+      "bytes": 568580,
+      "objects": 45,
+      "meshes": 44,
+      "vertices": 16179,
+      "edges": 21003,
+      "polygons": 8750,
+      "hotspots": [
+        "hotspot_district_01"
+      ]
+    },
+    "preview": {
+      "bytes": 568580,
+      "objects": 45,
+      "meshes": 44,
+      "vertices": 16179,
+      "edges": 21003,
+      "polygons": 8750,
+      "hotspots": [
+        "hotspot_district_01"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-02-projects.glb": {
+    "production": {
+      "bytes": 531100,
+      "objects": 40,
+      "meshes": 36,
+      "vertices": 14587,
+      "edges": 22091,
+      "polygons": 10480,
+      "hotspots": [
+        "hotspot_aura",
+        "hotspot_convox",
+        "hotspot_scientific_calculator",
+        "hotspot_spam_manager"
+      ]
+    },
+    "preview": {
+      "bytes": 531100,
+      "objects": 40,
+      "meshes": 36,
+      "vertices": 14587,
+      "edges": 22091,
+      "polygons": 10480,
+      "hotspots": [
+        "hotspot_aura",
+        "hotspot_convox",
+        "hotspot_scientific_calculator",
+        "hotspot_spam_manager"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-03-workshop.glb": {
+    "production": {
+      "bytes": 297616,
+      "objects": 25,
+      "meshes": 24,
+      "vertices": 8496,
+      "edges": 10488,
+      "polygons": 4160,
+      "hotspots": [
+        "hotspot_district_03"
+      ]
+    },
+    "preview": {
+      "bytes": 297616,
+      "objects": 25,
+      "meshes": 24,
+      "vertices": 8496,
+      "edges": 10488,
+      "polygons": 4160,
+      "hotspots": [
+        "hotspot_district_03"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-04-career.glb": {
+    "production": {
+      "bytes": 319400,
+      "objects": 57,
+      "meshes": 56,
+      "vertices": 8496,
+      "edges": 10680,
+      "polygons": 4288,
+      "hotspots": [
+        "hotspot_district_04"
+      ]
+    },
+    "preview": {
+      "bytes": 319400,
+      "objects": 57,
+      "meshes": 56,
+      "vertices": 8496,
+      "edges": 10680,
+      "polygons": 4288,
+      "hotspots": [
+        "hotspot_district_04"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-05-achievements.glb": {
+    "production": {
+      "bytes": 344152,
+      "objects": 35,
+      "meshes": 34,
+      "vertices": 9762,
+      "edges": 12639,
+      "polygons": 5172,
+      "hotspots": [
+        "hotspot_district_05"
+      ]
+    },
+    "preview": {
+      "bytes": 344152,
+      "objects": 35,
+      "meshes": 34,
+      "vertices": 9762,
+      "edges": 12639,
+      "polygons": 5172,
+      "hotspots": [
+        "hotspot_district_05"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-06-observatory.glb": {
+    "production": {
+      "bytes": 299104,
+      "objects": 20,
+      "meshes": 19,
+      "vertices": 8200,
+      "edges": 12176,
+      "polygons": 5700,
+      "hotspots": [
+        "hotspot_district_06"
+      ]
+    },
+    "preview": {
+      "bytes": 299104,
+      "objects": 20,
+      "meshes": 19,
+      "vertices": 8200,
+      "edges": 12176,
+      "polygons": 5700,
+      "hotspots": [
+        "hotspot_district_06"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "district-07-contact.glb": {
+    "production": {
+      "bytes": 456204,
+      "objects": 35,
+      "meshes": 34,
+      "vertices": 12959,
+      "edges": 17434,
+      "polygons": 7444,
+      "hotspots": [
+        "hotspot_district_07"
+      ]
+    },
+    "preview": {
+      "bytes": 456204,
+      "objects": 35,
+      "meshes": 34,
+      "vertices": 12959,
+      "edges": 17434,
+      "polygons": 7444,
+      "hotspots": [
+        "hotspot_district_07"
+      ]
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  },
+  "props-amenities.glb": {
+    "production": {
+      "bytes": 453836,
+      "objects": 75,
+      "meshes": 75,
+      "vertices": 11702,
+      "edges": 17268,
+      "polygons": 7940,
+      "hotspots": []
+    },
+    "preview": {
+      "bytes": 452696,
+      "objects": 75,
+      "meshes": 75,
+      "vertices": 11702,
+      "edges": 17268,
+      "polygons": 7940,
+      "hotspots": []
+    },
+    "geometry_identical": true,
+    "status": "KEEP PRODUCTION"
+  }
+}

@@ -87,7 +87,7 @@ export const DISTRICTS: DistrictSpec[] = [
     shortLabel: "Skills & Stack",
     summary: "Categorized engineering stack across AI/ML, backend, frontend, APIs, databases, and tools.",
     glbPath: "/models/zeus/district-03-workshop.glb",
-    cameraPosition: [-20, 11, -20],
+    cameraPosition: [-24, 15, 22],
     cameraTarget: [-10.5, 1.5, -10.5],
     hotspotPosition: [-10.5, 4.2, -10.5],
   },

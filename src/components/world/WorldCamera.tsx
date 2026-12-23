@@ -58,6 +58,8 @@ export function WorldCamera({
     new THREE.Vector3(...VIEWPOINT_PRESETS.aerial.target)
   );
   const transitioning = useRef(false);
+  const skipNextZoomEffect = useRef(false);
+  const prevZoom = useRef(zoom);
   const introElapsed = useRef(0);
   const introDone = useRef(false);
 
@@ -74,6 +76,12 @@ export function WorldCamera({
 
   // Sync camera target & position on viewpoint, district, zoom, aspect, or reset changes
   useEffect(() => {
+    if (skipNextZoomEffect.current && zoom !== prevZoom.current) {
+      prevZoom.current = zoom;
+      skipNextZoomEffect.current = false;
+      return;
+    }
+    prevZoom.current = zoom;
     const preset = VIEWPOINT_PRESETS[viewpoint];
     const aspect = size.width / Math.max(size.height, 1);
     const responsiveScale = aspect < 1 ? Math.min(1.75, 1.18 / Math.max(aspect, 0.52)) : 1;
@@ -202,6 +210,7 @@ export function WorldCamera({
           2.0
         );
         if (Math.abs(derivedZoom - zoom) > 0.08) {
+          skipNextZoomEffect.current = true;
           onZoomChange(derivedZoom);
         }
       }}

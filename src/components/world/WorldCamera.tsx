@@ -23,6 +23,8 @@ interface WorldCameraProps {
   autoRotate: boolean;
   orbitFocus: boolean;
   resetSignal: number;
+  introActive?: boolean;
+  onIntroComplete?: () => void;
   onZoomChange?: (nextZoom: number) => void;
 }
 
@@ -45,6 +47,8 @@ export function WorldCamera({
   autoRotate,
   orbitFocus,
   resetSignal,
+  introActive = false,
+  onIntroComplete,
   onZoomChange,
 }: WorldCameraProps) {
   const { camera, size } = useThree();
@@ -54,6 +58,19 @@ export function WorldCamera({
     new THREE.Vector3(...VIEWPOINT_PRESETS.aerial.target)
   );
   const transitioning = useRef(false);
+  const introElapsed = useRef(0);
+  const introDone = useRef(false);
+
+  useEffect(() => {
+    if (!introActive || introDone.current) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      introDone.current = true;
+      onIntroComplete?.();
+    }
+  }, [introActive, onIntroComplete]);
 
   // Sync camera target & position on viewpoint, district, zoom, aspect, or reset changes
   useEffect(() => {
@@ -95,8 +112,44 @@ export function WorldCamera({
     transitioning.current = true;
   }, [selectedDistrict, viewpoint, orbitFocus, zoom, resetSignal, size.width, size.height]);
 
-  // Smooth interpolation that yields back to OrbitControls once settled
+  // Smooth interpolation or 180-degree cinematic intro orbit
   useFrame((_, delta) => {
+    if (introActive && !introDone.current) {
+      const duration = 4.2;
+      introElapsed.current = Math.min(duration, introElapsed.current + delta);
+      const t = introElapsed.current / duration;
+      const eased = 1 - Math.pow(1 - t, 3);
+      const angleOffset = -4 * Math.PI * (1 - eased);
+
+      const base = desiredPos.current;
+      const tgt = desiredTarget.current;
+      const dx = base.x - tgt.x;
+      const dz = base.z - tgt.z;
+      const cosA = Math.cos(angleOffset);
+      const sinA = Math.sin(angleOffset);
+
+      camera.position.set(
+        tgt.x + dx * cosA - dz * sinA,
+        base.y,
+        tgt.z + dx * sinA + dz * cosA
+      );
+      camera.lookAt(tgt);
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(tgt);
+      }
+
+      if (t >= 1) {
+        introDone.current = true;
+        camera.position.copy(base);
+        if (controlsRef.current) {
+          controlsRef.current.target.copy(tgt);
+          controlsRef.current.update();
+        }
+        onIntroComplete?.();
+      }
+      return;
+    }
+
     if (!transitioning.current) return;
 
     const alpha = 1 - Math.exp(-delta * 5.2);
@@ -123,6 +176,7 @@ export function WorldCamera({
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enabled={!introActive}
       enableDamping
       dampingFactor={0.08}
       enablePan={false}

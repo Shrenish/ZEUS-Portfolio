@@ -21,6 +21,8 @@ interface WorldSceneProps {
   autoRotate: boolean;
   orbitFocus: boolean;
   resetSignal: number;
+  introActive?: boolean;
+  onIntroComplete?: () => void;
   quality?: "low" | "medium" | "high";
   onSelectDistrict: (id: DistrictId) => void;
   onSelectProject: (id: ProjectItem["id"]) => void;
@@ -54,6 +56,8 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
   autoRotate,
   orbitFocus,
   resetSignal,
+  introActive = false,
+  onIntroComplete,
   quality = "medium",
   onSelectDistrict,
   onSelectProject,
@@ -120,6 +124,8 @@ export const WorldScene: React.FC<WorldSceneProps> = ({
               autoRotate={autoRotate}
               orbitFocus={orbitFocus}
               resetSignal={resetSignal}
+              introActive={introActive}
+              onIntroComplete={onIntroComplete}
               onZoomChange={onZoomChange}
             />
           </Suspense>

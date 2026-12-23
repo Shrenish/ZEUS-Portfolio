@@ -132,8 +132,28 @@ body {
   border-color: rgba(0, 191, 166, 0.45);
 }
 
+@keyframes zeus-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes zeus-spin-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.zeus-orbit-cw {
+  animation: zeus-spin-cw 22s linear infinite;
+}
+
+.zeus-orbit-ccw {
+  animation: zeus-spin-ccw 30s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zeus-translucent-surface,
+  .zeus-orbit-cw,
+  .zeus-orbit-ccw,
   .pin-pulse,
   .auto-orbit {
     animation: none !important;

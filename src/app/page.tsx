@@ -28,6 +28,7 @@ import { CareerPanel } from "@/components/panels/CareerPanel";
 import { SkillsPanel } from "@/components/panels/SkillsPanel";
 import { ContactPanel } from "@/components/panels/ContactPanel";
 import { StaticWorldFallback } from "@/components/world/StaticWorldFallback";
+import { CinematicLoader } from "@/components/world/CinematicLoader";
 
 const WorldScene = dynamic(
   () => import("@/components/world/WorldScene").then((m) => m.WorldScene),
@@ -66,6 +67,7 @@ export default function ZeusWorldPage() {
   const [resetSignal, setResetSignal] = useState(0);
   const [showMobileLegend, setShowMobileLegend] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [introActive, setIntroActive] = useState(true);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
@@ -184,14 +186,7 @@ export default function ZeusWorldPage() {
 
       <main className="relative h-full w-full overflow-hidden pt-16">
         {!mounted ? (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#080E16]">
-            <p className="font-mono-hud text-sm font-semibold tracking-[0.28em] text-[#EEE8F5]">
-              ZEUS
-            </p>
-            <div className="mt-3 h-0.5 w-16 overflow-hidden rounded bg-[#18232E]">
-              <div className="h-full w-1/2 animate-pulse bg-[#7952C7]" />
-            </div>
-          </div>
+          <CinematicLoader />
         ) : webglAvailable ? (
           <WorldScene
             selectedDistrict={selectedDistrict}
@@ -201,6 +196,8 @@ export default function ZeusWorldPage() {
             autoRotate={autoRotate}
             orbitFocus={orbitFocus}
             resetSignal={resetSignal}
+            introActive={introActive}
+            onIntroComplete={() => setIntroActive(false)}
             quality={quality}
             onSelectDistrict={handleSelectDistrict}
             onSelectProject={(pId) => {
@@ -218,6 +215,16 @@ export default function ZeusWorldPage() {
             onSelectDistrict={handleSelectDistrict}
             reason="WebGL unavailable — showing static world overview"
           />
+        )}
+
+        {introActive && mounted && webglAvailable && (
+          <button
+            type="button"
+            onClick={() => setIntroActive(false)}
+            className="zeus-translucent-surface fixed bottom-6 right-6 z-50 rounded-md border border-[#00BFA6]/60 px-4 py-2 font-mono text-xs tracking-[0.12em] text-[#E9EDE8] transition hover:bg-[#00BFA6] hover:text-[#080B0F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFA6]"
+          >
+            SKIP INTRO
+          </button>
         )}
 
         {/* Compact Settings Popover (Ambience + Quality) */}

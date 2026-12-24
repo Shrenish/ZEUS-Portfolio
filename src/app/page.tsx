@@ -175,7 +175,7 @@ export default function ZeusWorldPage() {
     DISTRICTS.find((d) => d.id === selectedDistrict) ?? null;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#050b14] text-[#eaf4ff]">
+    <div className="relative h-[100dvh] min-h-[100svh] w-screen overflow-hidden bg-[#050b14] text-[#eaf4ff]">
       <WorldNavigation
         activeRoute={activeRoute}
         onSelectRoute={handleSelectRoute}
@@ -221,14 +221,14 @@ export default function ZeusWorldPage() {
           <button
             type="button"
             onClick={() => setIntroActive(false)}
-            className="zeus-translucent-surface fixed bottom-6 right-6 z-50 rounded-md border border-[#00BFA6]/60 px-4 py-2 font-mono text-xs tracking-[0.12em] text-[#E9EDE8] transition hover:bg-[#00BFA6] hover:text-[#080B0F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFA6]"
+            className="zeus-translucent-surface fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 min-h-10 rounded-md border border-[#00BFA6]/60 px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-[#E9EDE8] transition hover:bg-[#00BFA6] hover:text-[#080B0F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFA6] sm:bottom-6 sm:right-6 sm:px-4 sm:text-xs"
           >
             SKIP INTRO
           </button>
         )}
 
         {/* Compact Settings Popover (Ambience + Quality) */}
-        <div className="fixed right-4 top-20 z-30">
+        <div className={`fixed right-3 top-[4.75rem] z-30 sm:right-4 sm:top-20 ${selectedDistrict ? "hidden" : ""}`}>
           <button
             type="button"
             onClick={() => setShowSettings((prev) => !prev)}
@@ -244,7 +244,7 @@ export default function ZeusWorldPage() {
             <div
               role="dialog"
               aria-label="Environment settings"
-              className="mt-2 w-56 rounded-lg border border-[#352B40] bg-[#15111D]/96 p-3.5 shadow-2xl backdrop-blur-md"
+              className="mt-2 w-[min(14rem,calc(100vw-1.5rem))] rounded-lg border border-[#352B40] bg-[#15111D]/96 p-3.5 shadow-2xl backdrop-blur-md"
             >
               <div className="flex items-center justify-between border-b border-[#302044] pb-2">
                 <span className="font-mono text-[11px] tracking-[0.12em] text-[#B69AE8]">
@@ -349,7 +349,7 @@ export default function ZeusWorldPage() {
           open={selectedDistrict === "district-01"}
           code="01"
           title="ZEUS CENTRAL"
-          side="right"
+          side="left"
           onClose={handleResetView}
         >
           <AboutPanel />
@@ -420,7 +420,7 @@ export default function ZeusWorldPage() {
 
         {/* Mobile District Legend */}
         {showMobileLegend && (
-          <div className="glass-panel fixed inset-x-4 bottom-20 z-50 rounded-lg p-4 lg:hidden">
+          <div className="glass-panel fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 max-h-[min(70dvh,34rem)] overflow-y-auto overscroll-contain rounded-xl p-3.5 lg:hidden sm:inset-x-4 sm:p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="font-mono-hud text-[10px] tracking-[0.16em] text-[#B69AE8]">
                 WORLD DISTRICTS (01–07)
@@ -458,9 +458,9 @@ export default function ZeusWorldPage() {
       <button
         type="button"
         onClick={() => setShowMobileLegend((v) => !v)}
-        className="hud-pill fixed bottom-4 left-4 z-40 rounded-md px-3.5 py-2 text-left"
+        className={`hud-pill fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 max-w-[calc(100vw-1.5rem)] rounded-md px-3 py-2 text-left sm:bottom-4 sm:left-4 sm:max-w-none ${selectedDistrict ? "hidden" : ""}`}
       >
-        <p className="font-mono-hud text-[11px] font-semibold tracking-[0.08em] text-[#B69AE8]">
+        <p className="max-w-[calc(100vw-3.75rem)] break-words font-mono-hud text-[9px] font-semibold leading-snug tracking-[0.06em] text-[#B69AE8] sm:max-w-none sm:text-[11px] sm:tracking-[0.08em]">
           {currentDistrict
             ? `WORLD DISTRICTS > DISTRICT ${currentDistrict.code} ${currentDistrict.name}`
             : "01–07 WORLD DISTRICTS"}
@@ -471,14 +471,14 @@ export default function ZeusWorldPage() {
       </button>
 
       {/* Bottom-Right Camera Controls */}
-      <div className="zeus-translucent-surface fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-md border border-[#222D32] px-3 py-2 font-mono text-xs">
+      <div className={`zeus-translucent-surface fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-40 flex min-h-12 w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-0.5 rounded-xl border border-[#222D32] px-2 py-2 font-mono text-xs ${selectedDistrict ? "hidden" : ""} sm:bottom-4 sm:left-auto sm:right-4 sm:w-auto sm:max-w-none sm:translate-x-0 sm:justify-start sm:gap-1.5 sm:rounded-md sm:px-3}`}>
         <button
           type="button"
           onClick={() =>
             setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))
           }
           aria-label="Zoom out"
-          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
+          className="grid min-h-10 min-w-10 place-items-center rounded p-2 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -491,7 +491,7 @@ export default function ZeusWorldPage() {
             setZoom((z) => Math.min(2.0, Number((z + 0.15).toFixed(2))))
           }
           aria-label="Zoom in"
-          className="rounded p-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
+          className="grid min-h-10 min-w-10 place-items-center rounded p-2 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -501,7 +501,7 @@ export default function ZeusWorldPage() {
         <button
           type="button"
           onClick={handleResetView}
-          className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8]"
+          className="inline-flex min-h-10 items-center gap-1 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-[#B69AE8] sm:gap-1.5"
         >
           <RotateCcw className="h-3 w-3" />
           <span className="hidden sm:inline">RESET VIEW</span>
@@ -512,7 +512,7 @@ export default function ZeusWorldPage() {
             type="button"
             onClick={() => setOrbitFocus((v) => !v)}
             aria-pressed={orbitFocus}
-            className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
+            className={`inline-flex min-h-10 items-center gap-1 rounded px-2 py-1 transition sm:gap-1.5 ${
               orbitFocus
                 ? "bg-[#B69AE8]/15 text-[#B69AE8]"
                 : "text-slate-400 hover:text-white"
@@ -527,7 +527,7 @@ export default function ZeusWorldPage() {
           type="button"
           onClick={() => setAutoRotate((v) => !v)}
           aria-pressed={autoRotate}
-          className={`inline-flex items-center gap-1.5 rounded px-2 py-1 transition ${
+          className={`inline-flex min-h-10 items-center gap-1 rounded px-2 py-1 transition sm:gap-1.5 ${
             autoRotate
               ? "bg-[#B69AE8]/15 text-[#B69AE8]"
               : "text-slate-400 hover:text-white"

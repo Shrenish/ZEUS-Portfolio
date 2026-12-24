@@ -52,6 +52,7 @@ export function WorldCamera({
   onZoomChange,
 }: WorldCameraProps) {
   const { camera, size } = useThree();
+  const isPortraitViewport = size.width / Math.max(size.height, 1) < 1;
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const desiredPos = useRef(new THREE.Vector3(...VIEWPOINT_PRESETS.aerial.pos));
   const desiredTarget = useRef(
@@ -191,13 +192,13 @@ export function WorldCamera({
       enableRotate
       enableZoom
       zoomSpeed={0.8}
-      rotateSpeed={0.65}
+      rotateSpeed={isPortraitViewport ? 0.5 : 0.65}
       autoRotate={autoRotate && (!selectedDistrict || orbitFocus)}
       autoRotateSpeed={0.5}
       minPolarAngle={0.42}
       maxPolarAngle={1.34}
       minDistance={10}
-      maxDistance={42}
+      maxDistance={isPortraitViewport ? 64 : 42}
       onStart={() => {
         transitioning.current = false;
       }}

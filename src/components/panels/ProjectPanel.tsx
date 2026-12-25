@@ -39,13 +39,13 @@ export const ProjectPanel: React.FC<ProjectPanelProps> = ({
       <h3 className="mt-5 text-2xl font-bold tracking-wide text-[#38e0ff]">
         {project.name}
       </h3>
-      <p className="mt-0.5 text-xs font-medium text-slate-300">{project.role}</p>
-      <p className="mt-3 text-xs leading-relaxed text-slate-200">
+      <p className="mt-0.5 text-sm font-medium text-slate-300">{project.role}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-slate-200">
         {project.summary}
       </p>
 
       {project.note && (
-        <p className="mt-3 rounded border border-amber-400/35 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-300">
+        <p className="mt-3 rounded border border-amber-400/35 bg-amber-500/10 p-2.5 text-sm leading-relaxed text-amber-300">
           {project.note}
         </p>
       )}
@@ -58,7 +58,7 @@ export const ProjectPanel: React.FC<ProjectPanelProps> = ({
           {project.technologies.map((tech) => (
             <span
               key={tech}
-              className="rounded border border-cyan-400/25 bg-slate-900/80 px-2.5 py-0.5 text-[11px] text-[#eaf4ff]"
+              className="rounded border border-cyan-400/25 bg-slate-900/80 px-2.5 py-1 text-xs text-[#eaf4ff]"
             >
               {tech}
             </span>
@@ -70,7 +70,7 @@ export const ProjectPanel: React.FC<ProjectPanelProps> = ({
         <p className="font-mono-hud text-[10px] tracking-[0.14em] text-slate-400">
           KEY FEATURES
         </p>
-        <ul className="mt-2 space-y-1.5 text-xs text-slate-200">
+        <ul className="mt-2 space-y-2 text-[15px] leading-relaxed text-slate-200">
           {project.features.map((f) => (
             <li key={f} className="flex gap-2">
               <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#38e0ff]" />

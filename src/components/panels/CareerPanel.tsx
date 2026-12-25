@@ -15,11 +15,11 @@ export const CareerPanel: React.FC = () => {
           <p className="font-mono-hud text-xs font-semibold text-[#eaf4ff]">
             {entry.organization}
           </p>
-          <p className="text-xs text-[#38e0ff]">{entry.role}</p>
-          <p className="font-mono-hud text-[10px] text-slate-400">
+          <p className="text-sm font-medium text-[#00BFA6]">{entry.role}</p>
+          <p className="font-mono-hud text-xs text-slate-400">
             {entry.period}
           </p>
-          <ul className="mt-2 space-y-1 text-xs text-slate-200">
+          <ul className="mt-2 space-y-1.5 text-[15px] leading-relaxed text-slate-200">
             {entry.highlights.map((h) => (
               <li key={h} className="flex gap-2">
                 <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#f5b95b]" />

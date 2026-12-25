@@ -5,7 +5,7 @@ export function useWorldSelection() {
   const [activeRoute, setActiveRoute] = useState<NavRoute>("HOME");
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictId | null>(null);
   const [hoveredDistrict, setHoveredDistrict] = useState<DistrictId | null>(null);
-  const [autoRotate, setAutoRotate] = useState<boolean>(false);
+  const [autoRotate, setAutoRotate] = useState<boolean>(true);
 
   const resetView = useCallback(() => {
     setSelectedDistrict(null);

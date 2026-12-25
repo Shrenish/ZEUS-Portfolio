@@ -21,15 +21,16 @@ export const WorldNavigation: React.FC<WorldNavigationProps> = ({
 }) => {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[#222D32] bg-[#080B0F]/94 backdrop-blur-md">
-      <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
+        <div className="flex min-w-0 items-center">
           <button
             type="button"
             onClick={onResetView}
-            className="text-left font-serif text-[26px] font-semibold leading-none tracking-wide text-[#E9EDE8] transition hover:text-[#00BFA6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00BFA6]"
+            className="flex items-center gap-1.5 truncate text-left font-serif text-[20px] font-semibold leading-none tracking-wide text-[#E9EDE8] transition hover:text-[#00BFA6] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00BFA6] sm:text-[26px]"
           >
-            ZEUS <span className="font-mono text-xs text-[#00BFA6]">{"//"}</span>{" "}
-            <span className="font-sans text-[14px] font-semibold tracking-[0.06em]">
+            <span>ZEUS</span>
+            <span className="font-mono text-xs text-[#00BFA6]">{"//"}</span>
+            <span className="truncate font-sans text-[11px] font-semibold tracking-[0.06em] sm:text-[14px]">
               SHRENISH SARAVANAN
             </span>
           </button>

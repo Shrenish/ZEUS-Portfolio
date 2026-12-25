@@ -43,22 +43,22 @@ const DISTRICT_ACCENTS: Record<string, string> = {
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = "700 30px monospace";
+  ctx.font = "700 36px monospace";
   ctx.fillStyle = accent;
   ctx.textBaseline = "middle";
-  ctx.fillText(code, 24, 46);
+  ctx.fillText(code, 22, 46);
 
   ctx.fillStyle = expanded ? accent : "rgba(233, 237, 232, 0.35)";
-  ctx.fillRect(72, 26, 2, 38);
+  ctx.fillRect(78, 24, 2, 42);
 
-  ctx.font = "600 33px sans-serif";
+  ctx.font = "600 40px sans-serif";
   ctx.fillStyle = "#E9EDE8";
-  ctx.fillText(name, 88, 46);
+  ctx.fillText(name, 94, 46);
 
   if (expanded) {
-    ctx.font = "400 23px sans-serif";
+    ctx.font = "500 28px sans-serif";
     ctx.fillStyle = "#D8B58B";
-    ctx.fillText(shortLabel, 24, 92);
+    ctx.fillText(shortLabel, 22, 94);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -99,7 +99,7 @@ function HotspotSprite({
   return (
     <group position={district.hotspotPosition}>
       <sprite
-        scale={[7.2, 1.65, 1]}
+        scale={[8.4, 1.95, 1]}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(district.id);

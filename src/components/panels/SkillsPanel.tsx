@@ -18,7 +18,7 @@ export const SkillsPanel: React.FC = () => {
             {group.items.map((item) => (
               <span
                 key={item}
-                className="rounded border border-white/10 bg-slate-950/70 px-2 py-0.5 text-[11px] text-[#eaf4ff]"
+                className="rounded border border-white/10 bg-slate-950/70 px-2.5 py-1 text-sm text-[#eaf4ff]"
               >
                 {item}
               </span>

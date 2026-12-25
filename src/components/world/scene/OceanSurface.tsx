@@ -88,15 +88,20 @@ const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     float dist = length(vWorldPos.xz * vec2(0.092, 0.118));
-    float shimmer = sin(vWorldPos.x * 1.4 + uTime * 1.1) * cos(vWorldPos.z * 1.3 - uTime * 0.85);
-    vec3 deepNavy = vec3(0.02, 0.043, 0.086);      // #050B16
-    vec3 midBlue = vec3(0.039, 0.078, 0.145);      // #0A1425
-    vec3 coastalTeal = vec3(0.09, 0.32, 0.41);
+    float w1 = sin(vWorldPos.x * 0.24 + vWorldPos.z * 0.18 + uTime * 0.55);
+    float w2 = sin(vWorldPos.x * -0.15 + vWorldPos.z * 0.31 - uTime * 0.42);
+    float w3 = cos((vWorldPos.x + vWorldPos.z) * 0.09 + uTime * 0.26);
+    float waveMix = (w1 * 0.45 + w2 * 0.35 + w3 * 0.20) * 0.5 + 0.5;
 
-    float shoreBand = smoothstep(1.32, 0.86, dist);
-    vec3 color = mix(deepNavy, midBlue, smoothstep(2.2, 0.9, dist));
-    color = mix(color, coastalTeal, shoreBand * 0.55);
-    color += vec3(0.05, 0.18, 0.24) * max(shimmer, 0.0) * (0.28 + shoreBand * 0.45);
+    vec3 deepOcean = vec3(0.028, 0.086, 0.149);    // #071626
+    vec3 midOcean = vec3(0.071, 0.204, 0.302);     // #12344D
+    vec3 lightCoastal = vec3(0.165, 0.427, 0.549); // #2A6D8C
+
+    float shoreBand = smoothstep(1.36, 0.84, dist);
+    float horizonFade = smoothstep(3.6, 1.0, dist);
+    vec3 color = mix(deepOcean, midOcean, smoothstep(2.6, 0.9, dist));
+    color = mix(color, lightCoastal, shoreBand * 0.62);
+    color += vec3(0.06, 0.16, 0.22) * pow(waveMix, 2.0) * (0.3 + horizonFade * 0.5);
 
     gl_FragColor = vec4(color, 1.0);
   }

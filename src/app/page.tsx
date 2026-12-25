@@ -71,10 +71,32 @@ export default function ZeusWorldPage() {
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [copiedDoi, setCopiedDoi] = useState(false);
   const [quality, setQuality] = useState<"low" | "medium" | "high">("medium");
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const soundCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    const audio = new Audio("/audio/zeus-ambience.mp3");
+    audio.loop = true;
+    audio.volume = 0.2;
+
+    const startOnGesture = () => {
+      void audio.play().catch(() => {});
+      window.removeEventListener("pointerdown", startOnGesture);
+      window.removeEventListener("keydown", startOnGesture);
+    };
+
+    void audio.play().catch(() => {
+      window.addEventListener("pointerdown", startOnGesture, { once: true });
+      window.addEventListener("keydown", startOnGesture, { once: true });
+    });
+
+    soundCleanupRef.current = () => {
+      window.removeEventListener("pointerdown", startOnGesture);
+      window.removeEventListener("keydown", startOnGesture);
+      audio.pause();
+      audio.currentTime = 0;
+    };
+
     return () => {
       soundCleanupRef.current?.();
       soundCleanupRef.current = null;
@@ -234,7 +256,11 @@ export default function ZeusWorldPage() {
             onClick={() => setShowSettings((prev) => !prev)}
             aria-expanded={showSettings}
             aria-label="Open environment settings"
-            className="zeus-translucent-surface inline-flex items-center gap-2 rounded-lg border border-[#222D32] px-3 py-1.5 font-mono text-xs tracking-wider text-[#93A1A8] transition hover:-translate-y-0.5 hover:text-[#E9EDE8] active:translate-y-0"
+            className={`zeus-translucent-surface inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs tracking-wider transition hover:-translate-y-0.5 hover:text-[#E9EDE8] active:translate-y-0 ${
+              soundEnabled
+                ? "zeus-settings-glow border-[#E47C59]/80 text-[#E9EDE8]"
+                : "border-[#222D32] text-[#93A1A8]"
+            }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#B69AE8]" />
             <span>SETTINGS</span>
@@ -306,12 +332,12 @@ export default function ZeusWorldPage() {
         {!selectedDistrict && (
           <aside
             aria-label="World Districts Legend"
-            className="zeus-translucent-surface fixed left-4 top-24 z-30 hidden w-72 rounded-lg border border-[#222D32] p-4 shadow-xl lg:block"
+            className="zeus-home-transparent fixed left-4 top-24 z-30 hidden w-80 rounded-lg border border-[#222D32] p-4 shadow-xl lg:block"
           >
-            <p className="mb-3 px-2 font-mono text-[13px] font-semibold tracking-[0.1em] text-[#7952C7]">
+            <p className="mb-3 px-2 font-mono text-sm font-semibold tracking-[0.12em] text-[#00BFA6]">
               WORLD DISTRICTS
             </p>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {DISTRICTS.map((d) => (
                 <button
                   key={d.id}
@@ -319,13 +345,13 @@ export default function ZeusWorldPage() {
                   onClick={() => handleSelectDistrict(d.id)}
                   onMouseEnter={() => setHoveredDistrict(d.id)}
                   onMouseLeave={() => setHoveredDistrict(null)}
-                  className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-[15px] transition ${
+                  className={`flex w-full items-center gap-3 rounded px-2.5 py-2 text-left font-sans text-base font-medium transition ${
                     hoveredDistrict === d.id
                       ? "bg-[#7952C7]/15 text-[#EEE8F5]"
-                      : "text-slate-200 hover:bg-white/5 hover:text-[#B69AE8]"
+                      : "text-slate-100 hover:bg-white/5 hover:text-[#B69AE8]"
                   }`}
                 >
-                  <span className="text-[9px] text-[#B69AE8]">{d.code}</span>
+                  <span className="font-mono text-xs text-[#00BFA6]">{d.code}</span>
                   <span className="truncate">{d.name}</span>
                 </button>
               ))}
@@ -454,19 +480,45 @@ export default function ZeusWorldPage() {
         )}
       </main>
 
+      {/* Mobile Quick District Dock */}
+      <nav
+        aria-label="Mobile District Selector"
+        className="fixed inset-x-3 bottom-16 z-30 flex items-center gap-1.5 overflow-x-auto rounded-lg border border-[#222D32] bg-[#080B0F]/80 px-2 py-1.5 backdrop-blur-md md:hidden"
+      >
+        {DISTRICTS.map((d) => {
+          const active = selectedDistrict === d.id;
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => handleSelectDistrict(d.id)}
+              className={`shrink-0 rounded px-2.5 py-1.5 font-mono-hud text-[11px] font-medium tracking-[0.06em] transition ${
+                active
+                  ? "bg-[#00BFA6]/20 text-[#00BFA6] ring-1 ring-[#00BFA6]/60"
+                  : "text-slate-300 hover:bg-white/5 hover:text-[#E9EDE8]"
+              }`}
+            >
+              {d.code} {d.name.split(" ")[0]}
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Bottom-Left Breadcrumb */}
       <button
         type="button"
+        aria-expanded={showMobileLegend}
+        aria-label="Toggle World Districts navigation"
         onClick={() => setShowMobileLegend((v) => !v)}
-        className="hud-pill fixed bottom-4 left-4 z-40 rounded-md px-3.5 py-2 text-left"
+        className="hud-pill fixed bottom-4 left-4 z-40 hidden rounded-md px-3.5 py-2 text-left md:block"
       >
-        <p className="font-mono-hud text-[11px] font-semibold tracking-[0.08em] text-[#B69AE8]">
+        <p className="truncate font-mono-hud text-[11px] font-semibold tracking-[0.08em] text-[#B69AE8]">
           {currentDistrict
-            ? `WORLD DISTRICTS > DISTRICT ${currentDistrict.code} ${currentDistrict.name}`
-            : "01–07 WORLD DISTRICTS"}
+            ? `${currentDistrict.code} · ${currentDistrict.name}`
+            : "01–07 DISTRICTS"}
         </p>
-        <p className="font-mono-hud text-[9px] tracking-[0.14em] text-slate-400">
-          {"//"} MINIATURE WORLD PORTFOLIO
+        <p className="hidden font-mono-hud text-[11px] tracking-[0.12em] text-slate-300 sm:block">
+          {"//"} TAP TO EXPLORE DISTRICTS
         </p>
       </button>
 

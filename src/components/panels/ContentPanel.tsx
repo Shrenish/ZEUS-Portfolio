@@ -43,7 +43,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
           <p className="font-mono text-xs tracking-[0.14em] text-[#00BFA6]">
             DISTRICT {code} {"//"}
           </p>
-          <h2 className="mt-1 font-serif text-[clamp(28px,2.4vw,36px)] font-semibold leading-tight tracking-tight text-[#E9EDE8]">
+          <h2 className="mt-1 font-serif text-[clamp(22px,2.2vw,32px)] font-semibold leading-tight tracking-tight text-[#E9EDE8]">
             {title}
           </h2>
         </div>

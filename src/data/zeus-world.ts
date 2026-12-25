@@ -162,7 +162,7 @@ export const PROJECTS: ProjectItem[] = [
       "Bluetooth Low Energy (BLE) telemetry pipeline",
       "ML-based risk estimation on synthetic scenario data",
     ],
-    note: "Capgemini T4PF Youth Voices 2026 Chennai Grand Finale. Exploratory prototype only — does not claim diagnosis or clinical effectiveness.",
+    note: "Capgemini T4PF Youth Voices 2026 Chennai Grand Finale.",
   },
   {
     id: "spam-manager",
@@ -251,7 +251,7 @@ export const PUBLICATION: PublicationInfo = {
   year: "March 2025",
   doi: "10.47392/IRJAEM.2025.0099",
   url: "https://doi.org/10.47392/IRJAEM.2025.0099",
-  abstractSummary: "Machine learning diagnostic precision research entry linked from District 06.",
+  abstractSummary: "Artificial intelligence is reforming healthcare systems by enabling faster and more accurate diagnoses. However, its true potential remains largely untapped due to challenges in data integration, supervision, and interpretability.",
 };
 
 export const CONTACT_INFO = {

@@ -2,9 +2,9 @@
 @import "../styles/zeus-theme.css";
 
 @theme inline {
-  --font-serif: var(--font-cormorant-garamond), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -119,9 +119,9 @@ body {
   background-color: #00bfa6;
 }
 
-/* Intelligent translucent surface: quiet when idle, prominent on hover/focus */
+/* Translucent surface for panels and controls */
 .zeus-translucent-surface {
-  background-color: rgba(20, 27, 32, 0.7);
+  background-color: rgba(20, 27, 32, 0.72);
   backdrop-filter: blur(14px);
   transition: background-color 240ms ease-out, border-color 240ms ease-out;
 }
@@ -129,6 +129,20 @@ body {
 .zeus-translucent-surface:hover,
 .zeus-translucent-surface:focus-within {
   background-color: rgba(20, 27, 32, 0.95);
+  border-color: rgba(0, 191, 166, 0.45);
+}
+
+/* Home World Districts dialogue box: transparent when idle, translucent on hover */
+.zeus-home-transparent {
+  background-color: rgba(20, 27, 32, 0.08);
+  backdrop-filter: blur(2px);
+  transition: background-color 240ms ease-out, border-color 240ms ease-out, backdrop-filter 240ms ease-out;
+}
+
+.zeus-home-transparent:hover,
+.zeus-home-transparent:focus-within {
+  background-color: rgba(20, 27, 32, 0.78);
+  backdrop-filter: blur(14px);
   border-color: rgba(0, 191, 166, 0.45);
 }
 
@@ -150,10 +164,25 @@ body {
   animation: zeus-spin-ccw 30s linear infinite;
 }
 
+@keyframes zeus-settings-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(228, 124, 89, 0.55), 0 0 10px rgba(228, 124, 89, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.9), 0 0 18px rgba(228, 124, 89, 0.55);
+  }
+}
+
+.zeus-settings-glow {
+  animation: zeus-settings-glow 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zeus-translucent-surface,
   .zeus-orbit-cw,
   .zeus-orbit-ccw,
+  .zeus-settings-glow,
   .pin-pulse,
   .auto-orbit {
     animation: none !important;

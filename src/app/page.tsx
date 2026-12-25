@@ -90,7 +90,7 @@ export default function ZeusWorldPage() {
     }
     const audio = new Audio("/audio/zeus-ambience.mp3");
     audio.loop = true;
-    audio.volume = 0.45;
+    audio.volume = 0.2;
     void audio.play().catch(() => {});
     soundCleanupRef.current = () => {
       audio.pause();

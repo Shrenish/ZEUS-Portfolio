@@ -1,0 +1,64 @@
+name: ZEUS Production Deployment Notification
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      deployment_url:
+        description: "Production URL to verify"
+        required: false
+        default: "https://shrenish-portfolio-delta.vercel.app"
+
+permissions:
+  contents: read
+
+jobs:
+  notify-production-deployment:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve deployment metadata
+        id: meta
+        env:
+          EVENT_URL: ${{ github.event.deployment_status.target_url || github.event.deployment_status.environment_url || inputs.deployment_url }}
+          EVENT_SHA: ${{ github.event.deployment.sha || github.sha }}
+          EVENT_TIME: ${{ github.event.deployment_status.created_at || github.event.head_commit.timestamp }}
+        run: |
+          echo "url=${EVENT_URL}" >> "$GITHUB_OUTPUT"
+          echo "sha=${EVENT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "time=${EVENT_TIME}" >> "$GITHUB_OUTPUT"
+
+      - name: Post-deployment HTTP health check
+        id: health
+        env:
+          TARGET_URL: ${{ steps.meta.outputs.url }}
+        run: |
+          if [ -z "$TARGET_URL" ]; then
+            echo "status=SKIPPED (no URL)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -L "$TARGET_URL" || echo "000")
+          echo "status=HTTP ${CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Write GitHub Actions Job Summary
+        env:
+          DEPLOY_URL: ${{ steps.meta.outputs.url }}
+          DEPLOY_SHA: ${{ steps.meta.outputs.sha }}
+          DEPLOY_TIME: ${{ steps.meta.outputs.time }}
+          HEALTH_STATUS: ${{ steps.health.outputs.status }}
+        run: |
+          {
+            echo "## ZEUS PRODUCTION DEPLOYMENT SUCCESSFUL"
+            echo ""
+            echo "- **Project**: ZEUS Portfolio"
+            echo "- **Repository**: ${{ github.repository }}"
+            echo "- **Environment**: Production"
+            echo "- **Deployment URL**: ${DEPLOY_URL}"
+            echo "- **Commit**: \`${DEPLOY_SHA}\`"
+            echo "- **Deployment status**: Success"
+            echo "- **Health check**: ${HEALTH_STATUS}"
+            echo "- **Deployment timestamp**: ${DEPLOY_TIME}"
+          } >> "$GITHUB_STEP_SUMMARY"

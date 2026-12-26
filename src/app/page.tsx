@@ -481,28 +481,30 @@ export default function ZeusWorldPage() {
       </main>
 
       {/* Mobile Quick District Dock */}
-      <nav
-        aria-label="Mobile District Selector"
-        className="fixed inset-x-3 bottom-16 z-30 flex items-center gap-1.5 overflow-x-auto rounded-lg border border-[#222D32] bg-[#080B0F]/80 px-2 py-1.5 backdrop-blur-md md:hidden"
-      >
-        {DISTRICTS.map((d) => {
-          const active = selectedDistrict === d.id;
-          return (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => handleSelectDistrict(d.id)}
-              className={`shrink-0 rounded px-2.5 py-1.5 font-mono-hud text-[11px] font-medium tracking-[0.06em] transition ${
-                active
-                  ? "bg-[#00BFA6]/20 text-[#00BFA6] ring-1 ring-[#00BFA6]/60"
-                  : "text-slate-300 hover:bg-white/5 hover:text-[#E9EDE8]"
-              }`}
-            >
-              {d.code} {d.name.split(" ")[0]}
-            </button>
-          );
-        })}
-      </nav>
+      {!selectedDistrict && (
+        <nav
+          aria-label="Mobile District Selector"
+          className="fixed inset-x-3 bottom-16 z-40 flex items-center gap-1.5 overflow-x-auto rounded-lg border border-[#222D32] bg-[#080B0F]/80 px-2 py-1.5 backdrop-blur-md md:hidden"
+        >
+          {DISTRICTS.map((d) => {
+            const active = selectedDistrict === d.id;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => handleSelectDistrict(d.id)}
+                className={`shrink-0 rounded px-2.5 py-1.5 font-mono-hud text-[11px] font-medium tracking-[0.06em] transition ${
+                  active
+                    ? "bg-[#00BFA6]/20 text-[#00BFA6] ring-1 ring-[#00BFA6]/60"
+                    : "text-slate-300 hover:bg-white/5 hover:text-[#E9EDE8]"
+                }`}
+              >
+                {d.code} {d.name.split(" ")[0]}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Bottom-Left Breadcrumb */}
       <button

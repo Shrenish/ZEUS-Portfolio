@@ -51,7 +51,7 @@ const DISTRICT_ACCENTS: Record<string, string> = {
   ctx.fillStyle = expanded ? accent : "rgba(233, 237, 232, 0.35)";
   ctx.fillRect(78, 24, 2, 42);
 
-  ctx.font = "600 40px sans-serif";
+  ctx.font = '700 42px "Space Grotesk", sans-serif';
   ctx.fillStyle = "#E9EDE8";
   ctx.fillText(name, 94, 46);
 

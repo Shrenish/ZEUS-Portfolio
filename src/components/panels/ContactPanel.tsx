@@ -4,6 +4,7 @@ import React, { useState, type FormEvent } from "react";
 import { ExternalLink, Github, Linkedin, Mail, Send } from "lucide-react";
 import { CONTACT_INFO } from "@/data/zeus-world";
 import { DoodleGuestbook } from "@/components/panels/DoodleGuestbook";
+import { ColleaguesBox } from "@/components/panels/ColleaguesBox";
 
 export const ContactPanel: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -139,6 +140,7 @@ export const ContactPanel: React.FC = () => {
       </form>
 
       <DoodleGuestbook />
+      <ColleaguesBox />
     </div>
   );
 };
